@@ -1,0 +1,50 @@
+{
+  "programName" : "DISTSSEL",
+  "library" : "XMAIDEMO",
+  "calledPrograms" : [ ],
+  "callerPrograms" : [ {
+    "object" : "CUSTMNT1",
+    "type" : "*PGM",
+    "library" : "XMAIDEMO",
+    "attribute" : "RPGLE",
+    "description" : "Customer Detail Maintenance",
+    "usage" : "Calling Program",
+    "lastUsed" : "2026-09-22",
+    "componentStatus" : "Calls and Called"
+  }, {
+    "object" : "WWCUSTS",
+    "type" : "*PGM",
+    "library" : "XMAIDEMO",
+    "attribute" : "RPGLE",
+    "description" : "Work with Customers",
+    "usage" : "Calling Program",
+    "lastUsed" : "2026-09-22",
+    "componentStatus" : "Calls and Called"
+  } ],
+  "referredFiles" : [ {
+    "file" : "DISTS",
+    "library" : "XMAIDEMO",
+    "type" : "*FILE",
+    "attribute" : "PF",
+    "description" : "Distributors",
+    "usage" : "Input"
+  }, {
+    "file" : "DISTSSLD",
+    "library" : "XMAIDEMO",
+    "type" : "*FILE",
+    "attribute" : "DSPF",
+    "description" : "Distributor Selection",
+    "usage" : "Update/Output"
+  } ],
+  "entryParameters" : [ {
+    "name" : "PCODE",
+    "type" : "text",
+    "direction" : "INPUT/OUTPUT"
+  }, {
+    "name" : "PARNAM",
+    "type" : "text",
+    "direction" : "INPUT/OUTPUT"
+  } ],
+  "interactiveProgram" : true,
+  "entryPointProgram" : false
+}

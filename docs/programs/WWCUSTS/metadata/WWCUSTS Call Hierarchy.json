@@ -1,0 +1,335 @@
+{
+  "programName" : "WWCUSTS",
+  "library" : "XMAIDEMO",
+  "calledPrograms" : [ {
+    "program" : "XBCCLMSG",
+    "library" : "XMAIDEMO",
+    "attribute" : "CLP",
+    "type" : "*PGM",
+    "description" : "Clear a Message Queue",
+    "depth" : 2,
+    "function" : "OTH",
+    "rollup_group" : "OTH"
+  }, {
+    "program" : "CUSTMNT1",
+    "library" : "XMAIDEMO",
+    "attribute" : "RPGLE",
+    "type" : "*PGM",
+    "description" : "Customer Detail Maintenance",
+    "depth" : 2,
+    "function" : "EDTRCD",
+    "calls" : [ {
+      "program" : "SLMENSEL",
+      "library" : "XMAIDEMO",
+      "attribute" : "RPGLE",
+      "type" : "*PGM",
+      "description" : "Salespersons Selection",
+      "depth" : 3,
+      "function" : "DSPFIL",
+      "rollup_group" : "DSP"
+    }, {
+      "program" : "CUSFSEL",
+      "library" : "*LIBL",
+      "type" : "*PGM",
+      "depth" : 3,
+      "function" : "",
+      "rollup_group" : ""
+    }, {
+      "program" : "CUSGRSEL",
+      "library" : "XMAIDEMO",
+      "attribute" : "RPGLE",
+      "type" : "*PGM",
+      "description" : "Customer group Selection",
+      "depth" : 3,
+      "function" : "DSPFIL",
+      "rollup_group" : "DSP"
+    }, {
+      "program" : "DISTSSEL",
+      "library" : "XMAIDEMO",
+      "attribute" : "RPGLE",
+      "type" : "*PGM",
+      "description" : "Distributor Selection",
+      "depth" : 3,
+      "function" : "DSPFIL",
+      "rollup_group" : "DSP"
+    }, {
+      "program" : "CALENDAR",
+      "library" : "*LIBL",
+      "type" : "*PGM",
+      "depth" : 3,
+      "function" : "",
+      "rollup_group" : ""
+    }, {
+      "program" : "CALENDAR",
+      "library" : "*LIBL",
+      "type" : "*PGM",
+      "depth" : 3,
+      "function" : "",
+      "rollup_group" : ""
+    }, {
+      "program" : "CALENDAR",
+      "library" : "*LIBL",
+      "type" : "*PGM",
+      "depth" : 3,
+      "function" : "",
+      "rollup_group" : ""
+    }, {
+      "program" : "CALENDAR",
+      "library" : "*LIBL",
+      "type" : "*PGM",
+      "depth" : 3,
+      "function" : "",
+      "rollup_group" : ""
+    }, {
+      "program" : "CALENDAR",
+      "library" : "*LIBL",
+      "type" : "*PGM",
+      "depth" : 3,
+      "function" : "",
+      "rollup_group" : ""
+    }, {
+      "program" : "RTNMSGTEXT",
+      "library" : "XMAIDEMO",
+      "attribute" : "CLLE",
+      "type" : "*PGM",
+      "description" : "Return message text",
+      "depth" : 3,
+      "function" : "OTHCAL",
+      "rollup_group" : "OTH"
+    } ],
+    "rollup_group" : "UPD"
+  }, {
+    "program" : "SLMENSEL",
+    "library" : "XMAIDEMO",
+    "attribute" : "RPGLE",
+    "type" : "*PGM",
+    "description" : "Salespersons Selection",
+    "depth" : 2,
+    "function" : "DSPFIL",
+    "rollup_group" : "DSP"
+  }, {
+    "program" : "CUSGRSEL",
+    "library" : "XMAIDEMO",
+    "attribute" : "RPGLE",
+    "type" : "*PGM",
+    "description" : "Customer group Selection",
+    "depth" : 2,
+    "function" : "DSPFIL",
+    "rollup_group" : "DSP"
+  }, {
+    "program" : "DISTSSEL",
+    "library" : "XMAIDEMO",
+    "attribute" : "RPGLE",
+    "type" : "*PGM",
+    "description" : "Distributor Selection",
+    "depth" : 2,
+    "function" : "DSPFIL",
+    "rollup_group" : "DSP"
+  }, {
+    "program" : "CALENDAR",
+    "library" : "*LIBL",
+    "type" : "*PGM",
+    "depth" : 2,
+    "function" : "",
+    "rollup_group" : ""
+  }, {
+    "program" : "WWCONHDR",
+    "library" : "XMAIDEMO",
+    "attribute" : "RPGLE",
+    "type" : "*PGM",
+    "description" : "Work with Orders",
+    "depth" : 2,
+    "function" : "EDTFIL",
+    "calls" : [ {
+      "program" : "XBCCLMSG",
+      "library" : "XMAIDEMO",
+      "attribute" : "CLP",
+      "type" : "*PGM",
+      "description" : "Clear a Message Queue",
+      "depth" : 3,
+      "function" : "OTH",
+      "rollup_group" : "OTH"
+    }, {
+      "program" : "XBCCLMSG",
+      "library" : "XMAIDEMO",
+      "attribute" : "CLP",
+      "type" : "*PGM",
+      "description" : "Clear a Message Queue",
+      "depth" : 3,
+      "function" : "OTH",
+      "rollup_group" : "OTH"
+    }, {
+      "program" : "WWCONDET",
+      "library" : "XMAIDEMO",
+      "attribute" : "RPGLE",
+      "type" : "*PGM",
+      "description" : "Work with Order Details",
+      "depth" : 3,
+      "function" : "EDTFIL",
+      "rollup_group" : "UPD"
+    }, {
+      "program" : "XBCCLMSG",
+      "library" : "XMAIDEMO",
+      "attribute" : "CLP",
+      "type" : "*PGM",
+      "description" : "Clear a Message Queue",
+      "depth" : 3,
+      "function" : "OTH",
+      "rollup_group" : "OTH"
+    }, {
+      "program" : "XBCCLMSG",
+      "library" : "XMAIDEMO",
+      "attribute" : "CLP",
+      "type" : "*PGM",
+      "description" : "Clear a Message Queue",
+      "depth" : 3,
+      "function" : "OTH",
+      "rollup_group" : "OTH"
+    }, {
+      "program" : "XBCCLMSG",
+      "library" : "XMAIDEMO",
+      "attribute" : "CLP",
+      "type" : "*PGM",
+      "description" : "Clear a Message Queue",
+      "depth" : 3,
+      "function" : "OTH",
+      "rollup_group" : "OTH"
+    }, {
+      "program" : "XBCCLMSG",
+      "library" : "XMAIDEMO",
+      "attribute" : "CLP",
+      "type" : "*PGM",
+      "description" : "Clear a Message Queue",
+      "depth" : 3,
+      "function" : "OTH",
+      "rollup_group" : "OTH"
+    }, {
+      "program" : "CUSTSSEL",
+      "library" : "*LIBL",
+      "type" : "*PGM",
+      "depth" : 3,
+      "function" : "",
+      "rollup_group" : ""
+    }, {
+      "program" : "ORDSTSEL",
+      "library" : "*LIBL",
+      "type" : "*PGM",
+      "depth" : 3,
+      "function" : "",
+      "rollup_group" : ""
+    }, {
+      "program" : "SLMENSEL",
+      "library" : "XMAIDEMO",
+      "attribute" : "RPGLE",
+      "type" : "*PGM",
+      "description" : "Salespersons Selection",
+      "depth" : 3,
+      "function" : "DSPFIL",
+      "rollup_group" : "DSP"
+    }, {
+      "program" : "RTNMSGTEXT",
+      "library" : "XMAIDEMO",
+      "attribute" : "CLLE",
+      "type" : "*PGM",
+      "description" : "Return message text",
+      "depth" : 3,
+      "function" : "OTHCAL",
+      "rollup_group" : "OTH"
+    } ],
+    "rollup_group" : "UPD"
+  }, {
+    "program" : "RTNMSGTEXT",
+    "library" : "XMAIDEMO",
+    "attribute" : "CLLE",
+    "type" : "*PGM",
+    "description" : "Return message text",
+    "depth" : 2,
+    "function" : "OTHCAL",
+    "rollup_group" : "OTH"
+  } ],
+  "callerPrograms" : [ {
+    "object" : "CUSTMENU",
+    "type" : "*PGM",
+    "library" : "XMAIDEMO",
+    "attribute" : "CLLE",
+    "description" : "",
+    "usage" : "Calling Program",
+    "lastUsed" : "2026-09-22",
+    "componentStatus" : "Entry Level Reference"
+  } ],
+  "referredFiles" : [ {
+    "file" : "CONHDRL1",
+    "library" : "XMAIDEMO",
+    "type" : "*FILE",
+    "attribute" : "LF",
+    "description" : "by Debtor/Contract",
+    "usage" : "Input"
+  }, {
+    "file" : "CUSFL3",
+    "library" : "XMAIDEMO",
+    "type" : "*FILE",
+    "attribute" : "LF",
+    "description" : "Sites by Number",
+    "usage" : "Input"
+  }, {
+    "file" : "CUSGRP",
+    "library" : "XMAIDEMO",
+    "type" : "*FILE",
+    "attribute" : "PF",
+    "description" : "Purchaser Groups",
+    "usage" : "Input"
+  }, {
+    "file" : "CUSTS",
+    "library" : "XMAIDEMO",
+    "type" : "*FILE",
+    "attribute" : "PF",
+    "description" : "Purchases",
+    "usage" : "Update/Output"
+  }, {
+    "file" : "DISTS",
+    "library" : "XMAIDEMO",
+    "type" : "*FILE",
+    "attribute" : "PF",
+    "description" : "Distributors",
+    "usage" : "Input"
+  }, {
+    "file" : "SLMEN",
+    "library" : "XMAIDEMO",
+    "type" : "*FILE",
+    "attribute" : "PF",
+    "description" : "Salespersons",
+    "usage" : "Input"
+  }, {
+    "file" : "TRNHSTL3",
+    "library" : "XMAIDEMO",
+    "type" : "*FILE",
+    "attribute" : "LF",
+    "description" : "by Customer/Period/TransType",
+    "usage" : "Input"
+  }, {
+    "file" : "WCUSTSD",
+    "library" : "XMAIDEMO",
+    "type" : "*FILE",
+    "attribute" : "DSPF",
+    "description" : "Work with Customer - Display File",
+    "usage" : "Update/Output"
+  }, {
+    "file" : "CONHDR",
+    "library" : "XMAIDEMO",
+    "type" : "*FILE",
+    "attribute" : "PF"
+  }, {
+    "file" : "CUSF",
+    "library" : "XMAIDEMO",
+    "type" : "*FILE",
+    "attribute" : "PF"
+  }, {
+    "file" : "TRNHST",
+    "library" : "XMAIDEMO",
+    "type" : "*FILE",
+    "attribute" : "PF"
+  } ],
+  "entryParameters" : [ ],
+  "interactiveProgram" : true,
+  "entryPointProgram" : false
+}

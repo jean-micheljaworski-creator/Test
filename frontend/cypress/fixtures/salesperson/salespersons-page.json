@@ -1,0 +1,11 @@
+{
+  "items": [
+    { "personId": "A01", "fullName": "Alice Anderson" },
+    { "personId": "B02", "fullName": "Bob Baker" },
+    { "personId": "C03", "fullName": "Carol Collins" }
+  ],
+  "page": 0,
+  "totalPages": 1,
+  "totalElements": 3,
+  "size": 20
+}

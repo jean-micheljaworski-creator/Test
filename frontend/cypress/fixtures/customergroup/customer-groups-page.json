@@ -1,0 +1,11 @@
+{
+  "items": [
+    { "customerGroupCode": "AA", "description": "Alpha Account Group" },
+    { "customerGroupCode": "BB", "description": "Beta Business Group" },
+    { "customerGroupCode": "CC", "description": "Commercial Clients Group" }
+  ],
+  "page": 0,
+  "totalPages": 1,
+  "totalElements": 3,
+  "size": 20
+}

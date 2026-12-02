@@ -1,0 +1,26 @@
+{
+  "items": [
+    {
+      "customerCode": "CUST001",
+      "name": "Acme Corporation",
+      "creditLimit": 50000.00,
+      "lastSaleDate": "2026-09-15"
+    },
+    {
+      "customerCode": "CUST002",
+      "name": "Beta Industries",
+      "creditLimit": 25000.00,
+      "lastSaleDate": "2026-08-20"
+    },
+    {
+      "customerCode": "CUST003",
+      "name": "Gamma Ltd",
+      "creditLimit": 10000.00,
+      "lastSaleDate": null
+    }
+  ],
+  "page": 0,
+  "totalPages": 1,
+  "totalElements": 3,
+  "size": 20
+}

@@ -1,0 +1,771 @@
+openapi: 3.0.3
+info:
+  title: Customer Maintenance API
+  description: "Modernized contract for the Work with Customers interactive maintenance program, providing paginated customer list, full customer record maintenance (add, change, delete, display), and field-level validation before confirmation."
+  version: 1.0.0
+  x-legacy-program: WWCUSTS
+servers:
+  - url: /api/v1/customer
+tags:
+  - name: customer
+    description: Customer master maintenance operations
+paths:
+  /customers:
+    get:
+      operationId: listCustomers
+      tags:
+        - customer
+      summary: List customers with pagination and optional search filter (legacy Work with Customers list function)
+      description: "Returns a paginated list of customer master records. The optional searchFilter parameter positions the list to customers whose code starts with the entered value, with exact matches first — mirroring the legacy prefix-match positioning behaviour."
+      parameters:
+        - $ref: "#/components/parameters/PageParam"
+        - $ref: "#/components/parameters/SizeParam"
+        - $ref: "#/components/parameters/SortParam"
+        - name: searchFilter
+          in: query
+          required: false
+          description: "Customer code prefix used to filter and position the list. Only customers whose code starts with this value are returned, with exact matches first."
+          schema:
+            type: string
+            maxLength: 11
+      responses:
+        "200":
+          description: One page of customer records
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerPagedListDto"
+        "400":
+          description: Invalid pagination or filter parameters
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "422":
+          description: Business rule violation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessageDto"
+    post:
+      operationId: createCustomer
+      tags:
+        - customer
+      summary: Create a new customer record (legacy Add mode)
+      description: "Adds a new customer to the customer master file. The customer code must be unique. The dateLoaded field defaults to today if not supplied. All referential fields (customerGroupCode, repCode, distributorCode) are validated against their respective master files."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerCreateRequestDto"
+      responses:
+        "200":
+          description: Newly created customer record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerDto"
+        "400":
+          description: Bean validation failure on the request body
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "422":
+          description: "Business rule violation (e.g. duplicate customer code, referential integrity failure)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessageDto"
+  /customers/{customerCode}:
+    get:
+      operationId: getCustomer
+      tags:
+        - customer
+      summary: Retrieve a single customer record by customer code (legacy Display mode)
+      description: "Returns the full customer master record for the given customer code, including looked-up description fields for customer group, salesperson, and distributor. Used to populate the maintenance screen in Display, Change, and Delete modes."
+      parameters:
+        - name: customerCode
+          in: path
+          required: true
+          schema:
+            type: string
+            maxLength: 11
+            minLength: 1
+      responses:
+        "200":
+          description: Customer detail record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerDto"
+        "400":
+          description: Invalid customer code path parameter
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "422":
+          description: "Business rule violation (e.g. customer not found, record locked)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessageDto"
+    put:
+      operationId: updateCustomer
+      tags:
+        - customer
+      summary: Update an existing customer record (legacy Change mode)
+      description: |
+        Updates the customer master record identified by customerCode. The customer code itself cannot be changed. The modifiedDate (Chg-Date) field is unconditionally set to today's date by the backend at commit time, regardless of any value supplied in the request — this is an enforced system timestamp. All referential fields (customerGroupCode, repCode, distributorCode) are validated against their respective master files.
+      parameters:
+        - name: customerCode
+          in: path
+          required: true
+          schema:
+            type: string
+            maxLength: 11
+            minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerUpdateRequestDto"
+      responses:
+        "200":
+          description: Updated customer record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerDto"
+        "400":
+          description: Bean validation failure on the request body
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "422":
+          description: "Business rule violation (e.g. customer not found, record locked, referential integrity failure)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessageDto"
+    delete:
+      operationId: deleteCustomer
+      tags:
+        - customer
+      summary: Delete a customer record (legacy Delete mode)
+      description: Physically removes the customer master record identified by customerCode from the customer master file. The deletion is permanent and irreversible.
+      parameters:
+        - name: customerCode
+          in: path
+          required: true
+          schema:
+            type: string
+            maxLength: 11
+            minLength: 1
+      responses:
+        "204":
+          description: Customer record successfully deleted
+        "400":
+          description: Invalid customer code path parameter
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "422":
+          description: "Business rule violation (e.g. customer not found, record locked)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessageDto"
+  /customers/actions/validate-create:
+    post:
+      operationId: validateCustomerCreate
+      tags:
+        - customer
+      summary: Validate customer data before confirming a new customer addition (legacy pre-confirmation validation for Add mode)
+      description: |
+        Runs the same field-level validation checks as the Add mode confirmation step — customer code not blank, customer code not already in use, customer name not blank, customer group exists, salesperson exists, distributor exists — and returns a structured result indicating success or the first failing business rule. Always returns HTTP 200; the frontend discriminates on the businessErrorCode field.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerCreateRequestDto"
+      responses:
+        "200":
+          description: "Validation result — success or first failing business rule, discriminated by businessErrorCode"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerValidationResultDto"
+        "400":
+          description: Bean validation failure on the request body
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "422":
+          description: Business rule violation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessageDto"
+  /customers/{customerCode}/actions/validate-change:
+    post:
+      operationId: validateCustomerChange
+      tags:
+        - customer
+      summary: Validate customer data before confirming a change (legacy pre-confirmation validation for Change mode)
+      description: |
+        Runs the same field-level validation checks as the Change mode confirmation step — customer name not blank, customer group exists, salesperson exists, distributor exists — and returns a structured result indicating success or the first failing business rule. Always returns HTTP 200; the frontend discriminates on the businessErrorCode field.
+      parameters:
+        - name: customerCode
+          in: path
+          required: true
+          schema:
+            type: string
+            maxLength: 11
+            minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerUpdateRequestDto"
+      responses:
+        "200":
+          description: "Validation result — success or first failing business rule, discriminated by businessErrorCode"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerValidationResultDto"
+        "400":
+          description: Bean validation failure on the request body
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "422":
+          description: Business rule violation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessageDto"
+components:
+  schemas:
+    CustomerListItemDto:
+      type: object
+      required:
+        - customerCode
+        - name
+      properties:
+        customerCode:
+          type: string
+          maxLength: 11
+          minLength: 1
+          description: Customer code (unique key)
+          x-legacy-field: XWBCCD
+        name:
+          type: string
+          maxLength: 40
+          description: Customer name
+          x-legacy-field: XWG4TX
+        creditLimit:
+          type: number
+          format: double
+          description: Credit limit amount. Note — values with more than 7 integer digits may be truncated in list display.
+          x-legacy-field: XWGIVA
+        lastSaleDate:
+          type: string
+          format: date
+          description: Date of the customer's last sale
+          x-legacy-field: XWARDT
+    CustomerPagedListDto:
+      type: object
+      required:
+        - items
+        - totalElements
+        - totalPages
+        - page
+        - size
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CustomerListItemDto"
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+    CustomerDto:
+      type: object
+      required:
+        - customerCode
+        - name
+      properties:
+        customerCode:
+          type: string
+          maxLength: 11
+          minLength: 1
+          description: Customer code (unique key). Editable only when creating a new customer; read-only thereafter.
+          x-legacy-field: XWBCCD
+        name:
+          type: string
+          maxLength: 40
+          minLength: 1
+          description: Customer name. Accepts mixed case.
+          x-legacy-field: XWG4TX
+        statementAccountCode:
+          type: string
+          maxLength: 11
+          description: Statement account code
+          x-legacy-field: XWB2CD
+        relatedAccountCode:
+          type: string
+          maxLength: 11
+          description: Related account code
+          x-legacy-field: XWB3CD
+        taxRegistration:
+          type: string
+          maxLength: 15
+          description: Tax registration number
+          x-legacy-field: XWHITX
+        bankNumber:
+          type: integer
+          format: int32
+          description: Bank number
+          x-legacy-field: XWE0NB
+        bankAccountNumber:
+          type: integer
+          format: int64
+          description: Bank account number
+          x-legacy-field: XWJUN0
+        forexCode:
+          type: string
+          maxLength: 3
+          description: Foreign exchange currency code
+          x-legacy-field: XWDVCD
+        customerGroupCode:
+          type: string
+          maxLength: 2
+          description: Customer group code. Must exist in the customer group master.
+          x-legacy-field: XWBNCD
+        customerGroupDescription:
+          type: string
+          maxLength: 40
+          description: Customer group description (looked up from customer group master)
+          x-legacy-field: XWKHTX
+        repCode:
+          type: string
+          maxLength: 3
+          description: Salesperson (rep) code. Must exist in the salesperson master.
+          x-legacy-field: PERSON
+        salespersonName:
+          type: string
+          maxLength: 34
+          description: Salesperson full name (looked up from salesperson master)
+          x-legacy-field: PNAME
+        distributorCode:
+          type: string
+          maxLength: 2
+          description: Distributor code. Must exist in the distributor master.
+          x-legacy-field: DSDCDE
+        distributorName:
+          type: string
+          maxLength: 34
+          description: Distributor name (looked up from distributor master)
+          x-legacy-field: DNAME
+        termsCode:
+          type: string
+          maxLength: 3
+          description: Payment terms code
+          x-legacy-field: XWBTCD
+        creditLimit:
+          type: number
+          format: double
+          description: "Credit limit amount (full precision — 15 digits, 2 decimal places)"
+          x-legacy-field: XWGIVA
+        settlementDiscountCode:
+          type: string
+          maxLength: 3
+          description: Settlement discount code
+          x-legacy-field: XWAOCD
+        interestCode:
+          type: string
+          maxLength: 3
+          description: Interest code
+          x-legacy-field: XWBBCD
+        creditGuarantee:
+          type: string
+          maxLength: 10
+          description: Credit guarantee reference
+          x-legacy-field: XWG4T0
+        backOrderStatus:
+          type: string
+          maxLength: 1
+          description: Back-order flag
+          x-legacy-field: XWC7ST
+        languageCode:
+          type: string
+          maxLength: 1
+          description: Language code
+          x-legacy-field: XWDAST
+        dateLoaded:
+          type: string
+          format: date
+          description: Date the customer record was created. Defaults to today when adding a new customer.
+          x-legacy-field: XWBPD0
+        modifiedDate:
+          type: string
+          format: date
+          description: Date the customer record was last modified. Always set to today by the backend at save time during Change — any user-supplied value is discarded.
+          x-legacy-field: XWBAD0
+        lastSaleDate:
+          type: string
+          format: date
+          description: Date of the customer's last sale
+          x-legacy-field: XWARDT
+    CustomerCreateRequestDto:
+      type: object
+      required:
+        - customerCode
+        - name
+      properties:
+        customerCode:
+          type: string
+          maxLength: 11
+          minLength: 1
+          description: Customer code (unique key). Must not be blank and must not already exist in the customer master.
+          x-legacy-field: XWBCCD
+        name:
+          type: string
+          maxLength: 40
+          minLength: 1
+          description: Customer name. Must not be blank. Accepts mixed case.
+          x-legacy-field: XWG4TX
+        statementAccountCode:
+          type: string
+          maxLength: 11
+          description: Statement account code
+          x-legacy-field: XWB2CD
+        relatedAccountCode:
+          type: string
+          maxLength: 11
+          description: Related account code
+          x-legacy-field: XWB3CD
+        taxRegistration:
+          type: string
+          maxLength: 15
+          description: Tax registration number
+          x-legacy-field: XWHITX
+        bankNumber:
+          type: integer
+          format: int32
+          description: Bank number
+          x-legacy-field: XWE0NB
+        bankAccountNumber:
+          type: integer
+          format: int64
+          description: Bank account number
+          x-legacy-field: XWJUN0
+        forexCode:
+          type: string
+          maxLength: 3
+          description: Foreign exchange currency code
+          x-legacy-field: XWDVCD
+        customerGroupCode:
+          type: string
+          maxLength: 2
+          description: Customer group code. Must exist in the customer group master.
+          x-legacy-field: XWBNCD
+        repCode:
+          type: string
+          maxLength: 3
+          description: Salesperson (rep) code. Must exist in the salesperson master.
+          x-legacy-field: PERSON
+        distributorCode:
+          type: string
+          maxLength: 2
+          description: Distributor code. Must exist in the distributor master.
+          x-legacy-field: DSDCDE
+        termsCode:
+          type: string
+          maxLength: 3
+          description: Payment terms code
+          x-legacy-field: XWBTCD
+        creditLimit:
+          type: number
+          format: double
+          description: Credit limit amount
+          x-legacy-field: XWGIVA
+        settlementDiscountCode:
+          type: string
+          maxLength: 3
+          description: Settlement discount code
+          x-legacy-field: XWAOCD
+        interestCode:
+          type: string
+          maxLength: 3
+          description: Interest code
+          x-legacy-field: XWBBCD
+        creditGuarantee:
+          type: string
+          maxLength: 10
+          description: Credit guarantee reference
+          x-legacy-field: XWG4T0
+        backOrderStatus:
+          type: string
+          maxLength: 1
+          description: Back-order flag
+          x-legacy-field: XWC7ST
+        languageCode:
+          type: string
+          maxLength: 1
+          description: Language code
+          x-legacy-field: XWDAST
+        dateLoaded:
+          type: string
+          format: date
+          description: Date the customer record was created. Defaults to today if not supplied.
+          x-legacy-field: XWBPD0
+        lastSaleDate:
+          type: string
+          format: date
+          description: Date of the customer's last sale
+          x-legacy-field: XWARDT
+    CustomerUpdateRequestDto:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          maxLength: 40
+          minLength: 1
+          description: Customer name. Must not be blank. Accepts mixed case.
+          x-legacy-field: XWG4TX
+        statementAccountCode:
+          type: string
+          maxLength: 11
+          description: Statement account code
+          x-legacy-field: XWB2CD
+        relatedAccountCode:
+          type: string
+          maxLength: 11
+          description: Related account code
+          x-legacy-field: XWB3CD
+        taxRegistration:
+          type: string
+          maxLength: 15
+          description: Tax registration number
+          x-legacy-field: XWHITX
+        bankNumber:
+          type: integer
+          format: int32
+          description: Bank number
+          x-legacy-field: XWE0NB
+        bankAccountNumber:
+          type: integer
+          format: int64
+          description: Bank account number
+          x-legacy-field: XWJUN0
+        forexCode:
+          type: string
+          maxLength: 3
+          description: Foreign exchange currency code
+          x-legacy-field: XWDVCD
+        customerGroupCode:
+          type: string
+          maxLength: 2
+          description: Customer group code. Must exist in the customer group master.
+          x-legacy-field: XWBNCD
+        repCode:
+          type: string
+          maxLength: 3
+          description: Salesperson (rep) code. Must exist in the salesperson master.
+          x-legacy-field: PERSON
+        distributorCode:
+          type: string
+          maxLength: 2
+          description: Distributor code. Must exist in the distributor master.
+          x-legacy-field: DSDCDE
+        termsCode:
+          type: string
+          maxLength: 3
+          description: Payment terms code
+          x-legacy-field: XWBTCD
+        creditLimit:
+          type: number
+          format: double
+          description: Credit limit amount
+          x-legacy-field: XWGIVA
+        settlementDiscountCode:
+          type: string
+          maxLength: 3
+          description: Settlement discount code
+          x-legacy-field: XWAOCD
+        interestCode:
+          type: string
+          maxLength: 3
+          description: Interest code
+          x-legacy-field: XWBBCD
+        creditGuarantee:
+          type: string
+          maxLength: 10
+          description: Credit guarantee reference
+          x-legacy-field: XWG4T0
+        backOrderStatus:
+          type: string
+          maxLength: 1
+          description: Back-order flag
+          x-legacy-field: XWC7ST
+        languageCode:
+          type: string
+          maxLength: 1
+          description: Language code
+          x-legacy-field: XWDAST
+        dateLoaded:
+          type: string
+          format: date
+          description: Date the customer record was created
+          x-legacy-field: XWBPD0
+        lastSaleDate:
+          type: string
+          format: date
+          description: Date of the customer's last sale
+          x-legacy-field: XWARDT
+    CustomerValidationResultDto:
+      type: object
+      required:
+        - valid
+      properties:
+        valid:
+          type: boolean
+          description: True when all validation checks passed; false when a business rule was violated.
+        businessErrorCode:
+          type: string
+          description: |
+            Message identifier of the first failing validation rule, present only when valid is false. Possible values: OEM0002 (customer code blank), Y2U0003 (duplicate customer code on add), OEM0012 (customer name blank), OES0374 (customer group not found), OEM0023 (salesperson not found), OEM0018 (distributor not found).
+        businessErrorMessage:
+          type: string
+          description: Human-readable description of the failing validation rule. Present only when valid is false. The frontend displays this message to the user.
+        errorField:
+          type: string
+          description: "Name of the request field that caused the validation failure, when applicable. Present only when valid is false."
+    ValidationErrorResponse:
+      type: object
+      description: Returned with HTTP 400 when the request fails input validation (bean validation / DataAnnotations on the request body or on constrained parameters). One entry per failing field.
+      x-implementation: ValidationErrorResponseDto
+      required:
+        - statusCode
+        - message
+        - timestamp
+        - validationErrors
+      properties:
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code (400).
+        message:
+          type: string
+          description: General error message.
+        timestamp:
+          type: string
+          description: ISO-8601 date-time at which the error occurred.
+        path:
+          type: string
+          description: Request path that caused the error.
+        method:
+          type: string
+          description: HTTP method of the request.
+        validationErrors:
+          type: array
+          description: Field-level validation errors.
+          items:
+            $ref: "#/components/schemas/ValidationErrorDto"
+    ValidationErrorDto:
+      type: object
+      description: One field-level validation error.
+      x-implementation: ValidationErrorDto
+      required:
+        - field
+        - message
+      properties:
+        field:
+          type: string
+          description: Name of the field that failed validation.
+        message:
+          type: string
+          description: Validation error message.
+    ErrorMessageDto:
+      type: object
+      description: "Returned with HTTP 422 when a business rule rejects the request — including \"record not found\" on get/update/delete by key, which the application treats as a business condition, never as 404. The same shape is returned with HTTP 500 for technical failures; 500 is not declared per operation because it carries no operation-specific meaning."
+      x-implementation: ErrorMessageDto
+      required:
+        - statusCode
+        - message
+        - timestamp
+      properties:
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code (422 for business-rule violations).
+        message:
+          type: string
+          description: "Business error message, suitable for display."
+        cause:
+          type: string
+          description: "Root-cause exception class name (diagnostic, may be absent)."
+        causeMessage:
+          type: string
+          description: "Root-cause message (diagnostic, may be absent)."
+        timestamp:
+          type: string
+          description: ISO-8601 date-time at which the error occurred.
+        path:
+          type: string
+          description: Request path that caused the error.
+        method:
+          type: string
+          description: HTTP method of the request.
+  parameters:
+    PageParam:
+      name: page
+      in: query
+      required: false
+      description: Zero-based page index.
+      schema:
+        type: integer
+        format: int32
+        minimum: 0
+        default: 0
+    SizeParam:
+      name: size
+      in: query
+      required: false
+      description: Number of items per page (1 to 200).
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        maximum: 200
+        default: 20
+    SortParam:
+      name: sort
+      in: query
+      required: false
+      description: "Sort expression, `property[,asc|desc]`."
+      schema:
+        type: string

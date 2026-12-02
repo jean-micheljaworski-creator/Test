@@ -1,0 +1,7 @@
+[
+  "frontend/cypress/e2e/salesperson/salesperson-selection-list.cy.ts",
+  "frontend/cypress/support/salesperson-constants.ts",
+  "frontend/cypress/fixtures/salesperson/salespersons-page.json",
+  "frontend/cypress/fixtures/salesperson/salespersons-empty.json",
+  "frontend/cypress/e2e/salesperson/gitE2eImpactedFiles_SLMENSEL.json"
+]

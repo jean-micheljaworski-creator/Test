@@ -1,0 +1,45 @@
+{
+  "programName" : "XBCCLMSG",
+  "library" : "XMAIDEMO",
+  "calledPrograms" : [ ],
+  "callerPrograms" : [ {
+    "object" : "WWCONHDR",
+    "type" : "*PGM",
+    "library" : "XMAIDEMO",
+    "attribute" : "RPGLE",
+    "description" : "Work with Orders",
+    "usage" : "Calling Program",
+    "lastUsed" : "2026-09-22",
+    "componentStatus" : "Calls and Called"
+  }, {
+    "object" : "WWCUSTS",
+    "type" : "*PGM",
+    "library" : "XMAIDEMO",
+    "attribute" : "RPGLE",
+    "description" : "Work with Customers",
+    "usage" : "Calling Program",
+    "lastUsed" : "2026-09-22",
+    "componentStatus" : "Calls and Called"
+  }, {
+    "object" : "WWITEMS",
+    "type" : "*PGM",
+    "library" : "XMAIDEMO",
+    "attribute" : "RPGLE",
+    "description" : "Work with Items",
+    "usage" : "Calling Program",
+    "lastUsed" : "2026-09-22",
+    "componentStatus" : "Calls and Called"
+  }, {
+    "object" : "WWCONDET",
+    "type" : "*PGM",
+    "library" : "XMAIDEMO",
+    "attribute" : "RPGLE",
+    "description" : "Work with Order Details",
+    "usage" : "Calling Program",
+    "lastUsed" : "2026-09-22",
+    "componentStatus" : "Calls and Called"
+  } ],
+  "entryParameters" : [ ],
+  "interactiveProgram" : false,
+  "entryPointProgram" : false
+}

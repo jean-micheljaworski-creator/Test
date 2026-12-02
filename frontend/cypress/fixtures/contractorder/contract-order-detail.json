@@ -1,0 +1,18 @@
+{
+  "contractNumber": 100001,
+  "debtorCode": "CUST001",
+  "customerName": "Acme Corporation",
+  "customerReference": "REF-001",
+  "contractDate": "2026-01-15",
+  "status": "01",
+  "statusDescription": "Active",
+  "repCode": "S01",
+  "representativeName": "John Smith",
+  "contractValue": 15000.00,
+  "addressLine1": "123 Main Street",
+  "addressLine2": "Suite 100",
+  "addressLine3": "",
+  "addressLine4": "",
+  "postCode": "10001",
+  "country": "USA"
+}

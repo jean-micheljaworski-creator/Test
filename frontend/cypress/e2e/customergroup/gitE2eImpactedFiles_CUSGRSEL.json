@@ -1,0 +1,7 @@
+[
+  "frontend/cypress/e2e/customergroup/customer-group-selection-list.cy.ts",
+  "frontend/cypress/support/customergroup-constants.ts",
+  "frontend/cypress/fixtures/customergroup/customer-groups-page.json",
+  "frontend/cypress/fixtures/customergroup/customer-groups-empty.json",
+  "frontend/cypress/e2e/customergroup/gitE2eImpactedFiles_CUSGRSEL.json"
+]
