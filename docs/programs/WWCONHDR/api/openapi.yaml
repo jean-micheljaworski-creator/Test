@@ -1,0 +1,722 @@
+openapi: 3.0.3
+info:
+  title: Contract Order Management API
+  description: "Modernized contract for interactive maintenance of contract/order header records for a single customer, supporting list, search, add, change, display, delete, and validation operations."
+  version: 1.0.0
+  x-legacy-program: WWCONHDR
+servers:
+  - url: /api/v1/contractorder
+tags:
+  - name: contractOrder
+    description: Contract order header maintenance and inquiry operations
+paths:
+  /contract-orders:
+    get:
+      operationId: listContractOrders
+      tags:
+        - contractOrder
+      summary: List contract order headers for a customer with pagination and optional search (legacy Work with Orders list function)
+      description: "Returns a paginated list of contract header records for the specified customer. When contractNumberSearch is provided, results are filtered to records whose contract number exactly matches or is prefixed by the entered value, with the exact match appearing first."
+      parameters:
+        - $ref: "#/components/parameters/PageParam"
+        - $ref: "#/components/parameters/SizeParam"
+        - $ref: "#/components/parameters/SortParam"
+        - name: debtorCode
+          in: query
+          required: true
+          description: Customer/debtor number identifying the customer whose contracts are listed. Fixed for the life of the work-with session.
+          schema:
+            type: string
+            maxLength: 11
+            minLength: 1
+        - name: contractNumberSearch
+          in: query
+          required: false
+          description: "Optional contract number search/filter term. When supplied, the list is filtered to contracts whose number exactly matches or is prefixed by this value for the specified customer."
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+      responses:
+        "200":
+          description: A page of contract order headers for the specified customer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractOrderPagedListDto"
+        "400":
+          description: "Invalid pagination, filter parameters, or missing required customer parameter"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "422":
+          description: Business rule violation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessageDto"
+    post:
+      operationId: createContractOrder
+      tags:
+        - contractOrder
+      summary: Add a new contract order header for a customer (legacy Add mode)
+      description: "Creates a new contract header record. The contract number must be non-zero and must not already exist. The customer number, status code, and representative code are all validated against their respective reference files before the record is written."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContractOrderCreateRequestDto"
+      responses:
+        "200":
+          description: The newly created contract order header
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractOrderDto"
+        "400":
+          description: Bean validation failure on the request body
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "422":
+          description: "Business rule violation (e.g. duplicate contract number OEM0010/Y2U0003, invalid customer OEM0002, invalid status OEM0019, invalid representative OEM0023, write failure Y2U0004)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessageDto"
+  /contract-orders/{contractNumber}:
+    get:
+      operationId: getContractOrder
+      tags:
+        - contractOrder
+      summary: Get a single contract order header by contract number (legacy Display mode)
+      description: "Retrieves a contract header record by its contract number. Returns 422 if the record is not found (OES0115), locked by another job (Y3U9999), or otherwise unavailable (OEM0004)."
+      parameters:
+        - name: contractNumber
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 999999
+      responses:
+        "200":
+          description: Contract order header detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractOrderDto"
+        "400":
+          description: Invalid contract number path parameter
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "422":
+          description: "Business rule violation (e.g. record not found OES0115, record locked Y3U9999, I/O error OEM0004)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessageDto"
+    put:
+      operationId: updateContractOrder
+      tags:
+        - contractOrder
+      summary: Change an existing contract order header (legacy Change/Edit mode)
+      description: "Updates an existing contract header record identified by its contract number. The customer number, status code, and representative code are validated before the update is applied. To support optimistic concurrency, the backend re-reads the record under lock immediately before applying the update; if the record has been deleted or locked by another job between the initial load and the confirmed save, a 422 business error is returned. The request body must not include the contract number — it is supplied as the path parameter."
+      parameters:
+        - name: contractNumber
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 999999
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContractOrderUpdateRequestDto"
+      responses:
+        "200":
+          description: The updated contract order header
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractOrderDto"
+        "400":
+          description: Bean validation failure on the request body or path parameter
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "422":
+          description: "Business rule violation (e.g. record not found OES0115, record locked Y3U9999, invalid customer OEM0002, invalid status OEM0019, invalid representative OEM0023, update failure Y2U0007)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessageDto"
+    delete:
+      operationId: deleteContractOrder
+      tags:
+        - contractOrder
+      summary: Delete a contract order header (legacy Delete mode)
+      description: "Physically removes the contract header record identified by the contract number. The backend re-reads the record under lock immediately before deletion; if the record is not found or is locked by another job, a 422 business error is returned (OES0115 / Y3U9999 / OEM0004)."
+      parameters:
+        - name: contractNumber
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 999999
+      responses:
+        "204":
+          description: Contract order header successfully deleted
+        "400":
+          description: Invalid contract number path parameter
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "422":
+          description: "Business rule violation (e.g. record not found OES0115, record locked Y3U9999, I/O error OEM0004)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessageDto"
+  /contract-orders/{contractNumber}/actions/validate:
+    post:
+      operationId: validateContractOrder
+      tags:
+        - contractOrder
+      summary: Validate contract order header fields before confirming an add or change (legacy VALIDT pre-confirmation validation)
+      description: "Performs the same field-level validation checks as the add and change operations — contract number non-zero, uniqueness on add, customer existence, status code existence, and representative code existence — and returns a structured result indicating success or the first business error encountered. Always returns HTTP 200; the frontend discriminates on the response structure. Pass isAddMode true when validating a new contract (triggers the duplicate-contract-number check)."
+      parameters:
+        - name: contractNumber
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 999999
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContractOrderValidateRequestDto"
+      responses:
+        "200":
+          description: "Validation result — success or business-error payload, discriminated by structure. businessErrorCode and businessErrorMessage are present only when a validation rule failed."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractOrderValidateResultDto"
+        "400":
+          description: Bean validation failure on the request body or path parameter
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "422":
+          description: Business rule violation (shared framework error body)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessageDto"
+components:
+  schemas:
+    ContractOrderDto:
+      type: object
+      description: "Full contract order header record as stored in the contract header master file, including all display fields resolved from reference files."
+      required:
+        - contractNumber
+        - debtorCode
+        - status
+        - repCode
+        - contractValue
+      properties:
+        contractNumber:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 999999
+          description: "Contract/order number. Key field. Non-zero, up to 6 digits."
+          x-legacy-field: XWORDN
+        debtorCode:
+          type: string
+          maxLength: 11
+          minLength: 1
+          description: Customer/debtor number associated with this contract.
+          x-legacy-field: XWBCCD
+        customerName:
+          type: string
+          maxLength: 40
+          description: "Customer name, 40 characters. Populated from the customer master file lookup or from the customer prompt/lookup window (CUSTSSEL). Display-only; shown alongside the customer number for identification."
+          x-legacy-field: XWG4TX
+        customerReference:
+          type: string
+          maxLength: 20
+          description: "Free-form customer reference text, up to 20 characters."
+          x-legacy-field: XWCREF
+        contractDate:
+          type: string
+          format: date
+          description: Contract date in ISO format (YYYY-MM-DD). Defaults to today when adding a new contract.
+          x-legacy-field: XWDLDT
+        status:
+          type: string
+          maxLength: 2
+          minLength: 1
+          description: Contract/order status code. Must exist in the order status reference file. Defaults to '01' on add.
+          x-legacy-field: XWSTAT
+        statusDescription:
+          type: string
+          maxLength: 20
+          description: Status description resolved from the order status reference file. Display-only; shown as dashes when the stored status code is orphaned.
+          x-legacy-field: XWSDSC
+        repCode:
+          type: string
+          maxLength: 3
+          minLength: 1
+          description: Salesperson/representative code. Must exist in the salesperson reference file.
+          x-legacy-field: PERSON
+        representativeName:
+          type: string
+          maxLength: 34
+          description: Salesperson/representative full name resolved from the salesperson reference file. Display-only; shown as dashes when the stored code is orphaned.
+          x-legacy-field: PNAME
+        contractValue:
+          type: number
+          format: double
+          description: Total contract value. 13 digits with 2 decimal places.
+          x-legacy-field: XWTAMT
+        addressLine1:
+          type: string
+          maxLength: 40
+          description: First line of the contract delivery/billing address.
+          x-legacy-field: XWADD1
+        addressLine2:
+          type: string
+          maxLength: 40
+          description: Second line of the contract delivery/billing address.
+          x-legacy-field: XWADD2
+        addressLine3:
+          type: string
+          maxLength: 40
+          description: Third line of the contract delivery/billing address.
+          x-legacy-field: XWADD3
+        addressLine4:
+          type: string
+          maxLength: 40
+          description: Fourth line of the contract delivery/billing address.
+          x-legacy-field: XWADD4
+        postCode:
+          type: string
+          maxLength: 10
+          description: "Postal/zip code, up to 10 characters."
+          x-legacy-field: XWPCDE
+        country:
+          type: string
+          maxLength: 3
+          description: "Country code, up to 3 characters."
+          x-legacy-field: XWCNTR
+    ContractOrderListItemDto:
+      type: object
+      description: "Summary contract order header record as displayed in the contract list, containing the fields shown per subfile row."
+      required:
+        - contractNumber
+        - debtorCode
+        - status
+        - contractValue
+      properties:
+        contractNumber:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 999999
+          description: Contract/order number displayed in the list row.
+          x-legacy-field: XWORDN
+        debtorCode:
+          type: string
+          maxLength: 11
+          description: Customer/debtor number displayed in the list row.
+          x-legacy-field: XWBCCD
+        customerName:
+          type: string
+          maxLength: 40
+          description: "Customer name, 40 characters. Populated from the customer master file lookup or from the customer prompt/lookup window (CUSTSSEL). Display-only; shown alongside the customer number for identification."
+          x-legacy-field: XWG4TX
+        customerReference:
+          type: string
+          maxLength: 20
+          description: Customer reference text displayed in the list row.
+          x-legacy-field: XWCREF
+        contractDate:
+          type: string
+          format: date
+          description: Contract date displayed in the list row (YYYY-MM-DD).
+          x-legacy-field: XWDLDT
+        status:
+          type: string
+          maxLength: 2
+          description: Contract/order status code displayed in the list row.
+          x-legacy-field: XWSTAT
+        statusDescription:
+          type: string
+          maxLength: 20
+          description: Status description resolved from the order status reference file. Display-only; shown as dashes when the stored status code is orphaned.
+          x-legacy-field: XWSDSC
+        contractValue:
+          type: number
+          format: double
+          description: Total contract value displayed in the list row. 13 digits with 2 decimal places.
+          x-legacy-field: XWTAMT
+    ContractOrderPagedListDto:
+      type: object
+      description: Paginated list of contract order header summary records.
+      required:
+        - items
+        - totalElements
+        - totalPages
+        - page
+        - size
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ContractOrderListItemDto"
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        customerRepresentativeName:
+          type: string
+          description: Name of the salesperson/representative assigned to the current customer. Populated at program start from the SLMEN file using the customer's default representative code. Display-only header field.
+          x-legacy-field: SNAME
+    ContractOrderCreateRequestDto:
+      type: object
+      description: Fields required to create a new contract order header. The contract number must be non-zero and unique. Status defaults to '01' if not supplied but must resolve to a valid status code. Representative code must be supplied and must exist in the salesperson reference file.
+      required:
+        - contractNumber
+        - debtorCode
+        - status
+        - repCode
+      properties:
+        contractNumber:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 999999
+          description: Contract/order number for the new record. Must be non-zero and must not already exist.
+          x-legacy-field: XWORDN
+        debtorCode:
+          type: string
+          maxLength: 11
+          minLength: 1
+          description: Customer/debtor number. Must exist in the customer master file.
+          x-legacy-field: XWBCCD
+        customerReference:
+          type: string
+          maxLength: 20
+          description: "Free-form customer reference text, up to 20 characters."
+          x-legacy-field: XWCREF
+        contractDate:
+          type: string
+          format: date
+          description: Contract date (YYYY-MM-DD). Defaults to today on the server when not supplied.
+          x-legacy-field: XWDLDT
+        status:
+          type: string
+          maxLength: 2
+          minLength: 1
+          description: Contract/order status code. Must exist in the order status reference file. Defaults to '01' when adding.
+          x-legacy-field: XWSTAT
+        repCode:
+          type: string
+          maxLength: 3
+          minLength: 1
+          description: Salesperson/representative code. Must exist in the salesperson reference file.
+          x-legacy-field: PERSON
+        contractValue:
+          type: number
+          format: double
+          description: Total contract value. 13 digits with 2 decimal places. Defaults to zero when not supplied.
+          x-legacy-field: XWTAMT
+        addressLine1:
+          type: string
+          maxLength: 40
+          description: First line of the contract delivery/billing address.
+          x-legacy-field: XWADD1
+        addressLine2:
+          type: string
+          maxLength: 40
+          description: Second line of the contract delivery/billing address.
+          x-legacy-field: XWADD2
+        addressLine3:
+          type: string
+          maxLength: 40
+          description: Third line of the contract delivery/billing address.
+          x-legacy-field: XWADD3
+        addressLine4:
+          type: string
+          maxLength: 40
+          description: Fourth line of the contract delivery/billing address.
+          x-legacy-field: XWADD4
+        postCode:
+          type: string
+          maxLength: 10
+          description: "Postal/zip code, up to 10 characters."
+          x-legacy-field: XWPCDE
+        country:
+          type: string
+          maxLength: 3
+          description: "Country code, up to 3 characters."
+          x-legacy-field: XWCNTR
+    ContractOrderUpdateRequestDto:
+      type: object
+      description: "Fields that may be changed on an existing contract order header. The contract number is supplied as the path parameter and must not be repeated here. The customer number, status code, and representative code are all validated against their reference files. The backend re-reads the record under lock before applying the update to guard against concurrent modification."
+      required:
+        - debtorCode
+        - status
+        - repCode
+      properties:
+        debtorCode:
+          type: string
+          maxLength: 11
+          minLength: 1
+          description: Customer/debtor number. Must exist in the customer master file.
+          x-legacy-field: XWBCCD
+        customerReference:
+          type: string
+          maxLength: 20
+          description: "Free-form customer reference text, up to 20 characters."
+          x-legacy-field: XWCREF
+        contractDate:
+          type: string
+          format: date
+          description: Contract date (YYYY-MM-DD).
+          x-legacy-field: XWDLDT
+        status:
+          type: string
+          maxLength: 2
+          minLength: 1
+          description: Contract/order status code. Must exist in the order status reference file.
+          x-legacy-field: XWSTAT
+        repCode:
+          type: string
+          maxLength: 3
+          minLength: 1
+          description: Salesperson/representative code. Must exist in the salesperson reference file.
+          x-legacy-field: PERSON
+        contractValue:
+          type: number
+          format: double
+          description: Total contract value. 13 digits with 2 decimal places.
+          x-legacy-field: XWTAMT
+        addressLine1:
+          type: string
+          maxLength: 40
+          description: First line of the contract delivery/billing address.
+          x-legacy-field: XWADD1
+        addressLine2:
+          type: string
+          maxLength: 40
+          description: Second line of the contract delivery/billing address.
+          x-legacy-field: XWADD2
+        addressLine3:
+          type: string
+          maxLength: 40
+          description: Third line of the contract delivery/billing address.
+          x-legacy-field: XWADD3
+        addressLine4:
+          type: string
+          maxLength: 40
+          description: Fourth line of the contract delivery/billing address.
+          x-legacy-field: XWADD4
+        postCode:
+          type: string
+          maxLength: 10
+          description: "Postal/zip code, up to 10 characters."
+          x-legacy-field: XWPCDE
+        country:
+          type: string
+          maxLength: 3
+          description: "Country code, up to 3 characters."
+          x-legacy-field: XWCNTR
+    ContractOrderValidateRequestDto:
+      type: object
+      description: Input fields to validate before confirming an add or change operation. isAddMode must be true when validating a new contract so that the duplicate-contract-number check is applied.
+      required:
+        - contractNumber
+        - debtorCode
+        - status
+        - repCode
+        - isAddMode
+      properties:
+        contractNumber:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 999999
+          description: "Contract number to validate. Must not be zero; when isAddMode is true, must not already exist in the contract header file (CONHDR). A zero value raises OEM0010; a duplicate on add raises Y2U0003."
+          x-legacy-field: XWORDN
+        isAddMode:
+          type: boolean
+          description: "When true, the duplicate contract number uniqueness check is applied in addition to the standard field existence checks."
+          x-legacy-field: XWORDN
+        debtorCode:
+          type: string
+          maxLength: 11
+          minLength: 1
+          description: Customer/debtor number to validate against the customer master file.
+          x-legacy-field: XWBCCD
+        status:
+          type: string
+          maxLength: 2
+          minLength: 1
+          description: Status code to validate against the order status reference file.
+          x-legacy-field: XWSTAT
+        repCode:
+          type: string
+          maxLength: 3
+          minLength: 1
+          description: Salesperson/representative code to validate against the salesperson reference file.
+          x-legacy-field: PERSON
+    ContractOrderValidateResultDto:
+      type: object
+      description: "Result of the pre-confirmation validation. When valid is true all checks passed. When valid is false, businessErrorCode and businessErrorMessage identify the first failing rule. The frontend discriminates on the valid field."
+      required:
+        - valid
+      properties:
+        valid:
+          type: boolean
+          description: True when all validation checks passed; false when any check failed.
+        businessErrorCode:
+          type: string
+          description: "Message identifier of the first failing validation rule (e.g. OEM0010, Y2U0003, OEM0002, OEM0019, OEM0023). Present only when valid is false."
+        businessErrorMessage:
+          type: string
+          description: "Human-readable message text for the first failing validation rule, resolved from the message file. Present only when valid is false."
+    ValidationErrorResponse:
+      type: object
+      description: Returned with HTTP 400 when the request fails input validation (bean validation / DataAnnotations on the request body or on constrained parameters). One entry per failing field.
+      x-implementation: ValidationErrorResponseDto
+      required:
+        - statusCode
+        - message
+        - timestamp
+        - validationErrors
+      properties:
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code (400).
+        message:
+          type: string
+          description: General error message.
+        timestamp:
+          type: string
+          description: ISO-8601 date-time at which the error occurred.
+        path:
+          type: string
+          description: Request path that caused the error.
+        method:
+          type: string
+          description: HTTP method of the request.
+        validationErrors:
+          type: array
+          description: Field-level validation errors.
+          items:
+            $ref: "#/components/schemas/ValidationErrorDto"
+    ValidationErrorDto:
+      type: object
+      description: One field-level validation error.
+      x-implementation: ValidationErrorDto
+      required:
+        - field
+        - message
+      properties:
+        field:
+          type: string
+          description: Name of the field that failed validation.
+        message:
+          type: string
+          description: Validation error message.
+    ErrorMessageDto:
+      type: object
+      description: "Returned with HTTP 422 when a business rule rejects the request — including \"record not found\" on get/update/delete by key, which the application treats as a business condition, never as 404. The same shape is returned with HTTP 500 for technical failures; 500 is not declared per operation because it carries no operation-specific meaning."
+      x-implementation: ErrorMessageDto
+      required:
+        - statusCode
+        - message
+        - timestamp
+      properties:
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code (422 for business-rule violations).
+        message:
+          type: string
+          description: "Business error message, suitable for display."
+        cause:
+          type: string
+          description: "Root-cause exception class name (diagnostic, may be absent)."
+        causeMessage:
+          type: string
+          description: "Root-cause message (diagnostic, may be absent)."
+        timestamp:
+          type: string
+          description: ISO-8601 date-time at which the error occurred.
+        path:
+          type: string
+          description: Request path that caused the error.
+        method:
+          type: string
+          description: HTTP method of the request.
+  parameters:
+    PageParam:
+      name: page
+      in: query
+      required: false
+      description: Zero-based page index.
+      schema:
+        type: integer
+        format: int32
+        minimum: 0
+        default: 0
+    SizeParam:
+      name: size
+      in: query
+      required: false
+      description: Number of items per page (1 to 200).
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        maximum: 200
+        default: 20
+    SortParam:
+      name: sort
+      in: query
+      required: false
+      description: "Sort expression, `property[,asc|desc]`."
+      schema:
+        type: string

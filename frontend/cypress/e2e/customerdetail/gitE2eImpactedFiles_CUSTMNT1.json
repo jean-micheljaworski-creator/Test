@@ -1,0 +1,12 @@
+[
+  "frontend/cypress/e2e/customerdetail/screen-1-customer-identification.cy.ts",
+  "frontend/cypress/e2e/customerdetail/screen-2-balance-sales.cy.ts",
+  "frontend/cypress/e2e/customerdetail/gitE2eImpactedFiles_CUSTMNT1.json",
+  "frontend/cypress/support/customerdetail-constants.ts",
+  "frontend/cypress/fixtures/customerdetail/customer-detail.json",
+  "frontend/cypress/fixtures/customerdetail/customer-detail-updated.json",
+  "frontend/cypress/fixtures/customerdetail/validate-identification-success.json",
+  "frontend/cypress/fixtures/customerdetail/validate-identification-error-repcode.json",
+  "frontend/cypress/fixtures/customerdetail/validate-balance-success.json",
+  "frontend/cypress/fixtures/customerdetail/validate-balance-error-credit.json"
+]

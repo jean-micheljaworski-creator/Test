@@ -1,0 +1,212 @@
+{
+  "programName" : "WWCONHDR",
+  "library" : "XMAIDEMO",
+  "calledPrograms" : [ {
+    "program" : "XBCCLMSG",
+    "library" : "XMAIDEMO",
+    "attribute" : "CLP",
+    "type" : "*PGM",
+    "description" : "Clear a Message Queue",
+    "depth" : 2,
+    "function" : "OTH",
+    "rollup_group" : "OTH"
+  }, {
+    "program" : "WWCONDET",
+    "library" : "XMAIDEMO",
+    "attribute" : "RPGLE",
+    "type" : "*PGM",
+    "description" : "Work with Order Details",
+    "depth" : 2,
+    "function" : "EDTFIL",
+    "calls" : [ {
+      "program" : "XBCCLMSG",
+      "library" : "XMAIDEMO",
+      "attribute" : "CLP",
+      "type" : "*PGM",
+      "description" : "Clear a Message Queue",
+      "depth" : 3,
+      "function" : "OTH",
+      "rollup_group" : "OTH"
+    }, {
+      "program" : "XBCCLMSG",
+      "library" : "XMAIDEMO",
+      "attribute" : "CLP",
+      "type" : "*PGM",
+      "description" : "Clear a Message Queue",
+      "depth" : 3,
+      "function" : "OTH",
+      "rollup_group" : "OTH"
+    }, {
+      "program" : "XBCCLMSG",
+      "library" : "XMAIDEMO",
+      "attribute" : "CLP",
+      "type" : "*PGM",
+      "description" : "Clear a Message Queue",
+      "depth" : 3,
+      "function" : "OTH",
+      "rollup_group" : "OTH"
+    }, {
+      "program" : "XBCCLMSG",
+      "library" : "XMAIDEMO",
+      "attribute" : "CLP",
+      "type" : "*PGM",
+      "description" : "Clear a Message Queue",
+      "depth" : 3,
+      "function" : "OTH",
+      "rollup_group" : "OTH"
+    }, {
+      "program" : "XBCCLMSG",
+      "library" : "XMAIDEMO",
+      "attribute" : "CLP",
+      "type" : "*PGM",
+      "description" : "Clear a Message Queue",
+      "depth" : 3,
+      "function" : "OTH",
+      "rollup_group" : "OTH"
+    }, {
+      "program" : "XBCCLMSG",
+      "library" : "XMAIDEMO",
+      "attribute" : "CLP",
+      "type" : "*PGM",
+      "description" : "Clear a Message Queue",
+      "depth" : 3,
+      "function" : "OTH",
+      "rollup_group" : "OTH"
+    }, {
+      "program" : "STKMASEL",
+      "library" : "*LIBL",
+      "type" : "*PGM",
+      "depth" : 3,
+      "function" : "",
+      "rollup_group" : ""
+    }, {
+      "program" : "STOMASEL",
+      "library" : "*LIBL",
+      "type" : "*PGM",
+      "depth" : 3,
+      "function" : "",
+      "rollup_group" : ""
+    }, {
+      "program" : "TRNTPSEL",
+      "library" : "*LIBL",
+      "type" : "*PGM",
+      "depth" : 3,
+      "function" : "",
+      "rollup_group" : ""
+    }, {
+      "program" : "RTNMSGTEXT",
+      "library" : "XMAIDEMO",
+      "attribute" : "CLLE",
+      "type" : "*PGM",
+      "description" : "Return message text",
+      "depth" : 3,
+      "function" : "OTHCAL",
+      "rollup_group" : "OTH"
+    } ],
+    "rollup_group" : "UPD"
+  }, {
+    "program" : "CUSTSSEL",
+    "library" : "*LIBL",
+    "type" : "*PGM",
+    "depth" : 2,
+    "function" : "",
+    "rollup_group" : ""
+  }, {
+    "program" : "ORDSTSEL",
+    "library" : "*LIBL",
+    "type" : "*PGM",
+    "depth" : 2,
+    "function" : "",
+    "rollup_group" : ""
+  }, {
+    "program" : "SLMENSEL",
+    "library" : "XMAIDEMO",
+    "attribute" : "RPGLE",
+    "type" : "*PGM",
+    "description" : "Salespersons Selection",
+    "depth" : 2,
+    "function" : "DSPFIL",
+    "rollup_group" : "DSP"
+  }, {
+    "program" : "RTNMSGTEXT",
+    "library" : "XMAIDEMO",
+    "attribute" : "CLLE",
+    "type" : "*PGM",
+    "description" : "Return message text",
+    "depth" : 2,
+    "function" : "OTHCAL",
+    "rollup_group" : "OTH"
+  } ],
+  "callerPrograms" : [ {
+    "object" : "WWCUSTS",
+    "type" : "*PGM",
+    "library" : "XMAIDEMO",
+    "attribute" : "RPGLE",
+    "description" : "Work with Customers",
+    "usage" : "Calling Program",
+    "lastUsed" : "2026-09-22",
+    "componentStatus" : "Calls and Called"
+  } ],
+  "referredFiles" : [ {
+    "file" : "CONHDR",
+    "library" : "XMAIDEMO",
+    "type" : "*FILE",
+    "attribute" : "PF",
+    "description" : "Contract Header",
+    "usage" : "Update/Output"
+  }, {
+    "file" : "CONHDRL1",
+    "library" : "XMAIDEMO",
+    "type" : "*FILE",
+    "attribute" : "LF",
+    "description" : "by Debtor/Contract",
+    "usage" : "Input"
+  }, {
+    "file" : "CUSFL3",
+    "library" : "XMAIDEMO",
+    "type" : "*FILE",
+    "attribute" : "LF",
+    "description" : "Sites by Number",
+    "usage" : "Input"
+  }, {
+    "file" : "CUSTS",
+    "library" : "XMAIDEMO",
+    "type" : "*FILE",
+    "attribute" : "PF",
+    "description" : "Purchases",
+    "usage" : "Input"
+  }, {
+    "file" : "ORDSTS",
+    "library" : "XMAIDEMO",
+    "type" : "*FILE",
+    "attribute" : "PF",
+    "description" : "Order status description",
+    "usage" : "Input"
+  }, {
+    "file" : "SLMEN",
+    "library" : "XMAIDEMO",
+    "type" : "*FILE",
+    "attribute" : "PF",
+    "description" : "Salespersons",
+    "usage" : "Input"
+  }, {
+    "file" : "WCONHDRD",
+    "library" : "XMAIDEMO",
+    "type" : "*FILE",
+    "attribute" : "DSPF",
+    "description" : "Work with Orders from WWCUSTS",
+    "usage" : "Update/Output"
+  }, {
+    "file" : "CUSF",
+    "library" : "XMAIDEMO",
+    "type" : "*FILE",
+    "attribute" : "PF"
+  } ],
+  "entryParameters" : [ {
+    "name" : "SWBCCD",
+    "type" : "text",
+    "direction" : "INPUT/OUTPUT"
+  } ],
+  "interactiveProgram" : true,
+  "entryPointProgram" : false
+}

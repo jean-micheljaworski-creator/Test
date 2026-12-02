@@ -1,0 +1,8 @@
+{
+  "valid": false,
+  "businessErrorCode": "OEM0023",
+  "businessErrorMessage": "Salesperson code does not exist in the salesperson reference.",
+  "customerGroupDescription": "Retail Customers",
+  "salespersonName": null,
+  "distributorName": "Main Distributor"
+}

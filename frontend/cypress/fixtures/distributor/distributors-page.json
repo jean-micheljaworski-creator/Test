@@ -1,0 +1,11 @@
+{
+  "items": [
+    { "distributionCode": "A1", "description": "Alpha Distribution Company" },
+    { "distributionCode": "B2", "description": "Beta Wholesale Distributors" },
+    { "distributionCode": "C3", "description": "Central Supply Corporation" }
+  ],
+  "page": 0,
+  "totalPages": 1,
+  "totalElements": 3,
+  "size": 20
+}

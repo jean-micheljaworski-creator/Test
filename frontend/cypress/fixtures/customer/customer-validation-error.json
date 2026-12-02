@@ -1,0 +1,6 @@
+{
+  "valid": false,
+  "businessErrorCode": "OEM0012",
+  "businessErrorMessage": "Customer name must not be blank.",
+  "errorField": "name"
+}

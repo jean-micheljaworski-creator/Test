@@ -1,0 +1,1275 @@
+openapi: 3.0.3
+info:
+  title: Customer Detail Maintenance API
+  description: "Modernized contract for customer detail maintenance, providing operations to retrieve and update a single customer record including identification, balance, credit, and sales history fields."
+  version: 1.0.0
+  x-legacy-program: CUSTMNT1
+servers:
+  - url: /api/v1/customerdetail
+tags:
+  - name: customerDetail
+    description: Customer detail maintenance operations
+paths:
+  /customers/{customerCode}:
+    get:
+      operationId: getCustomer
+      tags:
+        - customerDetail
+      summary: Retrieve a customer record by customer code (legacy View/load customer record function)
+      description: "Retrieves the full customer record from the customer master file, including all identification, balance, credit, sales history, and aging fields. Also resolves the customer group description, salesperson name, and distributor name from their respective reference tables. Used to populate both the identification panel and the balance/sales panel before editing."
+      parameters:
+        - name: customerCode
+          in: path
+          required: true
+          description: The unique customer code identifying the customer record to retrieve.
+          schema:
+            type: string
+            maxLength: 11
+            minLength: 1
+      responses:
+        "200":
+          description: Customer record retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerDetailDto"
+        "400":
+          description: Invalid customer code parameter
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "422":
+          description: Business rule violation (shared framework error body)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessageDto"
+    put:
+      operationId: updateCustomer
+      tags:
+        - customerDetail
+      summary: Update an existing customer record (legacy Edit/update customer record function)
+      description: |
+        Updates the customer master record with all fields from both the identification panel and the balance/sales panel. The request body must include all editable fields from both panels; the backend applies the same validation rules as the legacy program (customer code required, customer name required, customer group must exist if provided, salesperson must exist, distributor must exist, balance must not exceed credit limit, linked prospect/customer number must be non-zero and must exist in the prospect/customer reference). This operation only updates an existing record — it cannot create a new customer.
+      parameters:
+        - name: customerCode
+          in: path
+          required: true
+          description: The unique customer code identifying the customer record to update.
+          schema:
+            type: string
+            maxLength: 11
+            minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerDetailUpdateRequestDto"
+      responses:
+        "200":
+          description: Customer record updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerDetailDto"
+        "400":
+          description: Bean validation failure on the request body
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "422":
+          description: Business rule violation (shared framework error body)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessageDto"
+  /customers/{customerCode}/actions/validate-identification:
+    post:
+      operationId: validateCustomerIdentification
+      tags:
+        - customerDetail
+      summary: Validate customer identification panel fields before proceeding to the balance/sales panel (legacy Screen 1 VALID1 pre-confirmation validation function)
+      description: |
+        Validates the user-entered fields from the customer identification panel: customer code (required), customer name (required), customer group code (must exist in the customer group reference if non-blank), salesperson code (must exist in the salesperson reference), and distributor code (must exist in the distributor reference). Returns a structured result indicating whether validation passed or failed, along with resolved descriptions for the customer group, salesperson, and distributor when found. Always returns HTTP 200; business validation failures are reported in the result body, not as error status codes.
+      parameters:
+        - name: customerCode
+          in: path
+          required: true
+          description: The unique customer code identifying the customer record being validated.
+          schema:
+            type: string
+            maxLength: 11
+            minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerDetailIdentificationValidateRequestDto"
+      responses:
+        "200":
+          description: "Validation result — success or business-error payload, discriminated by structure"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerDetailIdentificationValidateResultDto"
+        "400":
+          description: Bean validation failure on the request body
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "422":
+          description: Business rule violation (shared framework error body)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessageDto"
+  /customers/{customerCode}/actions/validate-balance-sales:
+    post:
+      operationId: validateCustomerBalanceSales
+      tags:
+        - customerDetail
+      summary: Validate customer balance and sales panel fields before saving (legacy Screen 2 VALID2 pre-confirmation validation function)
+      description: |
+        Validates the user-entered fields from the customer balance/sales panel: the customer's current balance must not exceed the credit limit, and the linked prospect/customer number must be non-zero and must exist in the prospect/customer reference. Always returns HTTP 200; business validation failures are reported in the result body, not as error status codes.
+      parameters:
+        - name: customerCode
+          in: path
+          required: true
+          description: The unique customer code identifying the customer record being validated.
+          schema:
+            type: string
+            maxLength: 11
+            minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerDetailBalanceSalesValidateRequestDto"
+      responses:
+        "200":
+          description: "Validation result — success or business-error payload, discriminated by structure"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerDetailBalanceSalesValidateResultDto"
+        "400":
+          description: Bean validation failure on the request body
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "422":
+          description: Business rule violation (shared framework error body)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessageDto"
+  /customer-groups:
+    get:
+      operationId: listCustomerGroups
+      tags:
+        - customerDetail
+      summary: List customer groups with pagination (legacy Customer Group Selection lookup function)
+      description: Returns a paginated list of customer groups for use in the customer group lookup. Supports an optional search filter to narrow results by group code or description.
+      parameters:
+        - $ref: "#/components/parameters/PageParam"
+        - $ref: "#/components/parameters/SizeParam"
+        - $ref: "#/components/parameters/SortParam"
+        - name: searchFilter
+          in: query
+          required: false
+          description: Optional filter to narrow the customer group list by code or description.
+          schema:
+            type: string
+            maxLength: 40
+      responses:
+        "200":
+          description: One page of customer groups
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerDetailCustomerGroupPagedListDto"
+        "400":
+          description: Invalid pagination or filter parameters
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "422":
+          description: Business rule violation (shared framework error body)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessageDto"
+  /customer-groups/{customerGroupCode}:
+    get:
+      operationId: getCustomerGroup
+      tags:
+        - customerDetail
+      summary: Retrieve a customer group by code (legacy Customer Group Selection lookup function)
+      description: "Retrieves a single customer group record by its code, used to resolve and display the group description after a selection is made in the customer group lookup."
+      parameters:
+        - name: customerGroupCode
+          in: path
+          required: true
+          description: The 2-character customer group code.
+          schema:
+            type: string
+            maxLength: 2
+            minLength: 1
+      responses:
+        "200":
+          description: Customer group record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerDetailCustomerGroupDto"
+        "400":
+          description: Invalid customer group code parameter
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "422":
+          description: Business rule violation (shared framework error body)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessageDto"
+  /salespersons:
+    get:
+      operationId: listSalespersons
+      tags:
+        - customerDetail
+      summary: List salespersons with pagination (legacy Salesperson Selection lookup function)
+      description: Returns a paginated list of salesperson records for use in the salesperson lookup. Supports an optional search filter to narrow results by salesperson code or name.
+      parameters:
+        - $ref: "#/components/parameters/PageParam"
+        - $ref: "#/components/parameters/SizeParam"
+        - $ref: "#/components/parameters/SortParam"
+        - name: searchFilter
+          in: query
+          required: false
+          description: Optional filter to narrow the salesperson list by code or name.
+          schema:
+            type: string
+            maxLength: 34
+      responses:
+        "200":
+          description: One page of salespersons
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerDetailSalespersonPagedListDto"
+        "400":
+          description: Invalid pagination or filter parameters
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "422":
+          description: Business rule violation (shared framework error body)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessageDto"
+  /salespersons/{personId}:
+    get:
+      operationId: getSalesperson
+      tags:
+        - customerDetail
+      summary: Retrieve a salesperson by code (legacy Salesperson Selection lookup function)
+      description: "Retrieves a single salesperson record by their code, used to resolve and display the salesperson name after a selection is made in the salesperson lookup."
+      parameters:
+        - name: personId
+          in: path
+          required: true
+          description: The 3-character salesperson code.
+          schema:
+            type: string
+            maxLength: 3
+            minLength: 1
+      responses:
+        "200":
+          description: Salesperson record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerDetailSalespersonDto"
+        "400":
+          description: Invalid salesperson code parameter
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "422":
+          description: Business rule violation (shared framework error body)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessageDto"
+  /distributors:
+    get:
+      operationId: listDistributors
+      tags:
+        - customerDetail
+      summary: List distributors with pagination (legacy Distributor Selection lookup function)
+      description: Returns a paginated list of distributor records for use in the distributor lookup. Supports an optional search filter to narrow results by distributor code or name.
+      parameters:
+        - $ref: "#/components/parameters/PageParam"
+        - $ref: "#/components/parameters/SizeParam"
+        - $ref: "#/components/parameters/SortParam"
+        - name: searchFilter
+          in: query
+          required: false
+          description: Optional filter to narrow the distributor list by code or description.
+          schema:
+            type: string
+            maxLength: 34
+      responses:
+        "200":
+          description: One page of distributors
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerDetailDistributorPagedListDto"
+        "400":
+          description: Invalid pagination or filter parameters
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "422":
+          description: Business rule violation (shared framework error body)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessageDto"
+  /distributors/{distributionCode}:
+    get:
+      operationId: getDistributor
+      tags:
+        - customerDetail
+      summary: Retrieve a distributor by code (legacy Distributor Selection lookup function)
+      description: "Retrieves a single distributor record by its code, used to resolve and display the distributor name after a selection is made in the distributor lookup."
+      parameters:
+        - name: distributionCode
+          in: path
+          required: true
+          description: The 2-character distributor code.
+          schema:
+            type: string
+            maxLength: 2
+            minLength: 1
+      responses:
+        "200":
+          description: Distributor record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerDetailDistributorDto"
+        "400":
+          description: Invalid distributor code parameter
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "422":
+          description: Business rule violation (shared framework error body)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessageDto"
+  /prospect-customers:
+    get:
+      operationId: listProspectCustomers
+      tags:
+        - customerDetail
+      summary: List prospect/customer records with pagination (legacy Prospect/Customer Selection lookup function)
+      description: Returns a paginated list of prospect/customer records for use in the linked prospect/customer number lookup. Supports an optional search filter to narrow results by company name or customer number.
+      parameters:
+        - $ref: "#/components/parameters/PageParam"
+        - $ref: "#/components/parameters/SizeParam"
+        - $ref: "#/components/parameters/SortParam"
+        - name: searchFilter
+          in: query
+          required: false
+          description: Optional filter to narrow the prospect/customer list by company name or number.
+          schema:
+            type: string
+            maxLength: 34
+      responses:
+        "200":
+          description: One page of prospect/customer records
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerDetailProspectCustomerPagedListDto"
+        "400":
+          description: Invalid pagination or filter parameters
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "422":
+          description: Business rule violation (shared framework error body)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessageDto"
+  /prospect-customers/{customerNumber}:
+    get:
+      operationId: getProspectCustomer
+      tags:
+        - customerDetail
+      summary: Retrieve a prospect/customer record by number (legacy Prospect/Customer Selection lookup function)
+      description: "Retrieves a single prospect/customer record by its number, used to confirm the linked prospect/customer number exists and to display the associated company name after a selection is made in the prospect/customer lookup."
+      parameters:
+        - name: customerNumber
+          in: path
+          required: true
+          description: The 5-digit prospect/customer number.
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 99999
+      responses:
+        "200":
+          description: Prospect/customer record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerDetailProspectCustomerDto"
+        "400":
+          description: Invalid customer number parameter
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "422":
+          description: Business rule violation (shared framework error body)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessageDto"
+components:
+  schemas:
+    CustomerDetailDto:
+      type: object
+      description: "Full customer record including all identification, balance, credit, sales history, and aging fields, plus resolved descriptions for coded reference fields."
+      required:
+        - customerCode
+        - name
+      properties:
+        customerCode:
+          type: string
+          maxLength: 11
+          minLength: 1
+          description: The unique customer code identifying this customer record.
+          x-legacy-field: XWBCCD
+        name:
+          type: string
+          maxLength: 40
+          minLength: 1
+          description: The full name of the customer.
+          x-legacy-field: XWG4TX
+        statementAccountCode:
+          type: string
+          maxLength: 11
+          description: Statement account code — identifies the account used for customer statements.
+          x-legacy-field: XWB2CD
+        relatedAccountCode:
+          type: string
+          maxLength: 11
+          description: Related account code — identifies a related or linked account for this customer.
+          x-legacy-field: XWB3CD
+        taxRegistration:
+          type: string
+          maxLength: 15
+          description: Tax registration number — the customer's tax identification or VAT registration number.
+          x-legacy-field: XWHITX
+        bankNumber:
+          type: integer
+          format: int32
+          description: Bank transit number — the routing or transit number for the customer's bank.
+          x-legacy-field: XWE0NB
+        bankAccountNumber:
+          type: integer
+          format: int64
+          description: Bank account number — the customer's bank account number.
+          x-legacy-field: XWJUN0
+        forexCode:
+          type: string
+          maxLength: 3
+          description: Foreign exchange code — identifies the currency or forex arrangement applicable to this customer.
+          x-legacy-field: XWDVCD
+        customerGroupCode:
+          type: string
+          maxLength: 2
+          description: Customer group code — a 2-character code identifying the customer group this customer belongs to. Optional.
+          x-legacy-field: XWBNCD
+        customerGroupDescription:
+          type: string
+          maxLength: 40
+          description: Customer group description — the resolved text description of the customer group code. Read-only display field.
+          x-legacy-field: XWKHTX
+        repCode:
+          type: string
+          maxLength: 3
+          description: Salesperson code — the 3-character code identifying the salesperson assigned to this customer.
+          x-legacy-field: PERSON
+        salespersonName:
+          type: string
+          maxLength: 34
+          description: Salesperson name — the resolved full name of the assigned salesperson. Read-only display field.
+          x-legacy-field: PNAME
+        distributorCode:
+          type: string
+          maxLength: 2
+          description: Distributor code — a 2-character code identifying the distributor assigned to this customer.
+          x-legacy-field: DSDCDE
+        distributorName:
+          type: string
+          maxLength: 34
+          description: Distributor name — the resolved full name of the assigned distributor. Read-only display field.
+          x-legacy-field: DNAME
+        termsCode:
+          type: string
+          maxLength: 3
+          description: Payment terms code — identifies the payment terms applicable to this customer.
+          x-legacy-field: XWBTCD
+        creditLimit:
+          type: number
+          format: double
+          description: "Credit limit — the maximum balance the customer is approved to carry. 15 digits, 2 decimal places."
+          x-legacy-field: XWGIVA
+        settlementDiscountCode:
+          type: string
+          maxLength: 3
+          description: Settlement discount code — identifies the settlement discount arrangement applicable to this customer.
+          x-legacy-field: XWAOCD
+        interestCode:
+          type: string
+          maxLength: 3
+          description: Interest code — identifies the interest rate or arrangement applicable to this customer for overdue balances.
+          x-legacy-field: XWBBCD
+        creditGuarantee:
+          type: string
+          maxLength: 10
+          description: Credit guarantee text — free-text field describing any credit guarantee arrangement for this customer.
+          x-legacy-field: XWG4T0
+        backOrderStatus:
+          type: string
+          maxLength: 1
+          description: Backorder flag — indicates whether backorders are permitted for this customer.
+          x-legacy-field: XWC7ST
+        languageCode:
+          type: string
+          maxLength: 1
+          description: Language code — identifies the preferred language for documents and communications sent to this customer.
+          x-legacy-field: XWDAST
+        dateLoaded:
+          type: string
+          format: date
+          description: Date loaded — the date the customer record was originally loaded into the system.
+          x-legacy-field: XWBPD0
+        modifiedDate:
+          type: string
+          format: date
+          description: Change date — the date the customer record was last changed.
+          x-legacy-field: XWBAD0
+        lastSaleDate:
+          type: string
+          format: date
+          description: Last sale date — the date of the most recent sale to this customer.
+          x-legacy-field: XWARDT
+        lastPaymentDate:
+          type: string
+          format: date
+          description: Date last payment — the date the most recent payment was received from this customer.
+          x-legacy-field: XWASDT
+        lastStatementDate:
+          type: string
+          format: date
+          description: Date last statement — the date the most recent statement was issued to this customer.
+          x-legacy-field: XWBQDT
+        balance:
+          type: number
+          format: double
+          description: "Current balance — the customer's current outstanding balance. Must not exceed the credit limit. 15 digits, 2 decimal places."
+          x-legacy-field: XWIDV0
+        prospectNumber:
+          type: integer
+          format: int32
+          description: Linked prospect/customer number — links this customer record to a corresponding prospect or customer record. Must be non-zero and must exist in the prospect/customer reference.
+          x-legacy-field: CUSNO
+        lastSaleAmount:
+          type: number
+          format: double
+          description: Amount of last sale — the monetary value of the most recent sale transaction for this customer.
+          x-legacy-field: XWF0VA
+        lastPaymentAmount:
+          type: number
+          format: double
+          description: Amount of last payment — the monetary value of the most recent payment received from this customer.
+          x-legacy-field: XWF0V0
+        currentPaymentAmount:
+          type: number
+          format: double
+          description: Current period payment amount — total payments received from this customer in the current period.
+          x-legacy-field: XWF1VA
+        currentClaimAmount:
+          type: number
+          format: double
+          description: Current period claim amount — total claims or credits issued to this customer in the current period.
+          x-legacy-field: XWF1V0
+        currentSalesAmount:
+          type: number
+          format: double
+          description: Current period sales amount — total sales to this customer in the current period.
+          x-legacy-field: XWF2VA
+        currentCostAmount:
+          type: number
+          format: double
+          description: Current period cost amount — total cost of goods sold to this customer in the current period.
+          x-legacy-field: XWF3VA
+        yearToDateSalesAmount:
+          type: number
+          format: double
+          description: Year-to-date sales amount — total sales to this customer from the start of the current fiscal year to date.
+          x-legacy-field: XWF4VA
+        lastYearSalesAmount:
+          type: number
+          format: double
+          description: Prior year sales amount — total sales to this customer during the previous fiscal year.
+          x-legacy-field: XWF6VA
+        currentAmount:
+          type: number
+          format: double
+          description: Current amount — the current (not yet overdue) portion of the customer's outstanding balance.
+          x-legacy-field: XWGAVA
+        ageing030DaysAmount:
+          type: number
+          format: double
+          description: Aging 30-day bucket — the portion of the customer's outstanding balance that is 1 to 30 days overdue.
+          x-legacy-field: XWGBVA
+        ageing060DaysAmount:
+          type: number
+          format: double
+          description: Aging 60-day bucket — the portion of the customer's outstanding balance that is 31 to 60 days overdue.
+          x-legacy-field: XWGCVA
+        ageing090DaysAmount:
+          type: number
+          format: double
+          description: Aging 90-day bucket — the portion of the customer's outstanding balance that is 61 to 90 days overdue.
+          x-legacy-field: XWGDVA
+        ageing120DaysAmount:
+          type: number
+          format: double
+          description: Aging 120-day bucket — the portion of the customer's outstanding balance that is 91 to 120 days overdue.
+          x-legacy-field: XWGEVA
+        ageing150DaysAmount:
+          type: number
+          format: double
+          description: Aging 150-day bucket — the portion of the customer's outstanding balance that is 121 to 150 days overdue.
+          x-legacy-field: XWGFVA
+        ageing180DaysAmount:
+          type: number
+          format: double
+          description: Aging 180-day bucket — the portion of the customer's outstanding balance that is 151 to 180 days overdue.
+          x-legacy-field: XWGGVA
+    CustomerDetailUpdateRequestDto:
+      type: object
+      description: Request body for updating a customer record. Contains all user-editable fields from both the identification panel and the balance/sales panel. The customer code is supplied as a path parameter and must not be repeated here.
+      required:
+        - name
+        - repCode
+        - distributorCode
+        - prospectNumber
+      properties:
+        name:
+          type: string
+          maxLength: 40
+          minLength: 1
+          description: The full name of the customer. Required.
+          x-legacy-field: XWG4TX
+        statementAccountCode:
+          type: string
+          maxLength: 11
+          description: Statement account code — identifies the account used for customer statements.
+          x-legacy-field: XWB2CD
+        relatedAccountCode:
+          type: string
+          maxLength: 11
+          description: Related account code — identifies a related or linked account for this customer.
+          x-legacy-field: XWB3CD
+        taxRegistration:
+          type: string
+          maxLength: 15
+          description: Tax registration number — the customer's tax identification or VAT registration number.
+          x-legacy-field: XWHITX
+        bankNumber:
+          type: integer
+          format: int32
+          description: Bank transit number — the routing or transit number for the customer's bank.
+          x-legacy-field: XWE0NB
+        bankAccountNumber:
+          type: integer
+          format: int64
+          description: Bank account number — the customer's bank account number.
+          x-legacy-field: XWJUN0
+        forexCode:
+          type: string
+          maxLength: 3
+          description: Foreign exchange code — identifies the currency or forex arrangement applicable to this customer.
+          x-legacy-field: XWDVCD
+        customerGroupCode:
+          type: string
+          maxLength: 2
+          description: "Customer group code — optional 2-character code. If provided, must exist in the customer group reference."
+          x-legacy-field: XWBNCD
+        repCode:
+          type: string
+          maxLength: 3
+          minLength: 1
+          description: Salesperson code — the 3-character code identifying the salesperson assigned to this customer. Must exist in the salesperson reference.
+          x-legacy-field: PERSON
+        distributorCode:
+          type: string
+          maxLength: 2
+          minLength: 1
+          description: Distributor code — the 2-character code identifying the distributor assigned to this customer. Must exist in the distributor reference.
+          x-legacy-field: DSDCDE
+        termsCode:
+          type: string
+          maxLength: 3
+          description: Payment terms code — identifies the payment terms applicable to this customer.
+          x-legacy-field: XWBTCD
+        creditLimit:
+          type: number
+          format: double
+          description: Credit limit — the maximum balance the customer is approved to carry.
+          x-legacy-field: XWGIVA
+        settlementDiscountCode:
+          type: string
+          maxLength: 3
+          description: Settlement discount code — identifies the settlement discount arrangement applicable to this customer.
+          x-legacy-field: XWAOCD
+        interestCode:
+          type: string
+          maxLength: 3
+          description: Interest code — identifies the interest rate or arrangement applicable to this customer for overdue balances.
+          x-legacy-field: XWBBCD
+        creditGuarantee:
+          type: string
+          maxLength: 10
+          description: Credit guarantee text — free-text field describing any credit guarantee arrangement for this customer.
+          x-legacy-field: XWG4T0
+        backOrderStatus:
+          type: string
+          maxLength: 1
+          description: Backorder flag — indicates whether backorders are permitted for this customer.
+          x-legacy-field: XWC7ST
+        languageCode:
+          type: string
+          maxLength: 1
+          description: Language code — identifies the preferred language for documents and communications sent to this customer.
+          x-legacy-field: XWDAST
+        dateLoaded:
+          type: string
+          format: date
+          description: Date loaded — the date the customer record was originally loaded into the system.
+          x-legacy-field: XWBPD0
+        modifiedDate:
+          type: string
+          format: date
+          description: Change date — the date the customer record was last changed.
+          x-legacy-field: XWBAD0
+        lastSaleDate:
+          type: string
+          format: date
+          description: Last sale date — the date of the most recent sale to this customer.
+          x-legacy-field: XWARDT
+        lastPaymentDate:
+          type: string
+          format: date
+          description: Date last payment — the date the most recent payment was received from this customer.
+          x-legacy-field: XWASDT
+        lastStatementDate:
+          type: string
+          format: date
+          description: Date last statement — the date the most recent statement was issued to this customer.
+          x-legacy-field: XWBQDT
+        balance:
+          type: number
+          format: double
+          description: Current balance — the customer's current outstanding balance. Must not exceed the credit limit.
+          x-legacy-field: XWIDV0
+        prospectNumber:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 99999
+          description: Linked prospect/customer number — links this customer record to a corresponding prospect or customer record. Must be non-zero and must exist in the prospect/customer reference.
+          x-legacy-field: CUSNO
+        lastSaleAmount:
+          type: number
+          format: double
+          description: Amount of last sale — the monetary value of the most recent sale transaction for this customer.
+          x-legacy-field: XWF0VA
+        lastPaymentAmount:
+          type: number
+          format: double
+          description: Amount of last payment — the monetary value of the most recent payment received from this customer.
+          x-legacy-field: XWF0V0
+        currentPaymentAmount:
+          type: number
+          format: double
+          description: Current period payment amount — total payments received from this customer in the current period.
+          x-legacy-field: XWF1VA
+        currentClaimAmount:
+          type: number
+          format: double
+          description: Current period claim amount — total claims or credits issued to this customer in the current period.
+          x-legacy-field: XWF1V0
+        currentSalesAmount:
+          type: number
+          format: double
+          description: Current period sales amount — total sales to this customer in the current period.
+          x-legacy-field: XWF2VA
+        currentCostAmount:
+          type: number
+          format: double
+          description: Current period cost amount — total cost of goods sold to this customer in the current period.
+          x-legacy-field: XWF3VA
+        yearToDateSalesAmount:
+          type: number
+          format: double
+          description: Year-to-date sales amount — total sales to this customer from the start of the current fiscal year to date.
+          x-legacy-field: XWF4VA
+        lastYearSalesAmount:
+          type: number
+          format: double
+          description: Prior year sales amount — total sales to this customer during the previous fiscal year.
+          x-legacy-field: XWF6VA
+        currentAmount:
+          type: number
+          format: double
+          description: Current amount — the current (not yet overdue) portion of the customer's outstanding balance.
+          x-legacy-field: XWGAVA
+        ageing030DaysAmount:
+          type: number
+          format: double
+          description: Aging 30-day bucket — the portion of the customer's outstanding balance that is 1 to 30 days overdue.
+          x-legacy-field: XWGBVA
+        ageing060DaysAmount:
+          type: number
+          format: double
+          description: Aging 60-day bucket — the portion of the customer's outstanding balance that is 31 to 60 days overdue.
+          x-legacy-field: XWGCVA
+        ageing090DaysAmount:
+          type: number
+          format: double
+          description: Aging 90-day bucket — the portion of the customer's outstanding balance that is 61 to 90 days overdue.
+          x-legacy-field: XWGDVA
+        ageing120DaysAmount:
+          type: number
+          format: double
+          description: Aging 120-day bucket — the portion of the customer's outstanding balance that is 91 to 120 days overdue.
+          x-legacy-field: XWGEVA
+        ageing150DaysAmount:
+          type: number
+          format: double
+          description: Aging 150-day bucket — the portion of the customer's outstanding balance that is 121 to 150 days overdue.
+          x-legacy-field: XWGFVA
+        ageing180DaysAmount:
+          type: number
+          format: double
+          description: Aging 180-day bucket — the portion of the customer's outstanding balance that is 151 to 180 days overdue.
+          x-legacy-field: XWGGVA
+    CustomerDetailIdentificationValidateRequestDto:
+      type: object
+      description: Fields from the customer identification panel submitted for pre-save validation. The customer code is supplied as a path parameter.
+      required:
+        - name
+        - repCode
+        - distributorCode
+      properties:
+        name:
+          type: string
+          maxLength: 40
+          minLength: 1
+          description: The full name of the customer. Required.
+          x-legacy-field: XWG4TX
+        customerGroupCode:
+          type: string
+          maxLength: 2
+          description: "Customer group code — optional. If provided, must exist in the customer group reference."
+          x-legacy-field: XWBNCD
+        repCode:
+          type: string
+          maxLength: 3
+          minLength: 1
+          description: Salesperson code — must exist in the salesperson reference.
+          x-legacy-field: PERSON
+        distributorCode:
+          type: string
+          maxLength: 2
+          minLength: 1
+          description: Distributor code — must exist in the distributor reference.
+          x-legacy-field: DSDCDE
+    CustomerDetailIdentificationValidateResultDto:
+      type: object
+      description: Result of customer identification panel validation. Always returned with HTTP 200. The frontend discriminates success from failure by the presence of businessErrorCode and businessErrorMessage.
+      required:
+        - valid
+      properties:
+        valid:
+          type: boolean
+          description: True when all identification panel validation rules passed; false when one or more rules failed.
+        customerGroupDescription:
+          type: string
+          maxLength: 40
+          description: Resolved customer group description — present when the customer group code was found in the reference.
+          x-legacy-field: XWKHTX
+        salespersonName:
+          type: string
+          maxLength: 34
+          description: Resolved salesperson name — present when the salesperson code was found in the reference.
+          x-legacy-field: PNAME
+        distributorName:
+          type: string
+          maxLength: 34
+          description: Resolved distributor name — present when the distributor code was found in the reference.
+          x-legacy-field: DNAME
+        businessErrorCode:
+          type: string
+          maxLength: 7
+          description: "The message identifier of the validation rule that failed (e.g. OEM0002, OEM0012, OES0374, OEM0023, OEM0018). Present only when valid is false."
+        businessErrorMessage:
+          type: string
+          description: Human-readable description of the validation failure. Present only when valid is false. The frontend displays this message to the operator.
+    CustomerDetailBalanceSalesValidateRequestDto:
+      type: object
+      description: Fields from the customer balance/sales panel submitted for pre-save validation. The customer code is supplied as a path parameter.
+      required:
+        - prospectNumber
+      properties:
+        creditLimit:
+          type: number
+          format: double
+          description: Credit limit — the maximum balance the customer is approved to carry.
+          x-legacy-field: XWGIVA
+        balance:
+          type: number
+          format: double
+          description: Current balance — must not exceed the credit limit.
+          x-legacy-field: XWIDV0
+        prospectNumber:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 99999
+          description: Linked prospect/customer number — must be non-zero and must exist in the prospect/customer reference.
+          x-legacy-field: CUSNO
+    CustomerDetailBalanceSalesValidateResultDto:
+      type: object
+      description: Result of customer balance/sales panel validation. Always returned with HTTP 200. The frontend discriminates success from failure by the presence of businessErrorCode and businessErrorMessage.
+      required:
+        - valid
+      properties:
+        valid:
+          type: boolean
+          description: True when all balance/sales panel validation rules passed; false when one or more rules failed.
+        businessErrorCode:
+          type: string
+          maxLength: 7
+          description: "The message identifier of the validation rule that failed (e.g. OES0373, CNP0008, CNP0002). Present only when valid is false."
+        businessErrorMessage:
+          type: string
+          description: Human-readable description of the validation failure. Present only when valid is false. The frontend displays this message to the operator.
+    CustomerDetailCustomerGroupDto:
+      type: object
+      description: A customer group record from the customer group reference table.
+      required:
+        - customerGroupCode
+        - description
+      properties:
+        customerGroupCode:
+          type: string
+          maxLength: 2
+          minLength: 1
+          description: The 2-character customer group code.
+          x-legacy-field: XWBNCD
+        description:
+          type: string
+          maxLength: 40
+          description: The text description of the customer group.
+          x-legacy-field: XWKHTX
+    CustomerDetailCustomerGroupPagedListDto:
+      type: object
+      required:
+        - items
+        - totalElements
+        - totalPages
+        - page
+        - size
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CustomerDetailCustomerGroupDto"
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+    CustomerDetailSalespersonDto:
+      type: object
+      description: A salesperson record from the salesperson reference table.
+      required:
+        - personId
+        - fullName
+      properties:
+        personId:
+          type: string
+          maxLength: 3
+          minLength: 1
+          description: The 3-character salesperson code.
+          x-legacy-field: PERSON
+        fullName:
+          type: string
+          maxLength: 34
+          description: The full name of the salesperson.
+          x-legacy-field: PNAME
+    CustomerDetailSalespersonPagedListDto:
+      type: object
+      required:
+        - items
+        - totalElements
+        - totalPages
+        - page
+        - size
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CustomerDetailSalespersonDto"
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+    CustomerDetailDistributorDto:
+      type: object
+      description: A distributor record from the distributor reference table.
+      required:
+        - distributionCode
+        - description
+      properties:
+        distributionCode:
+          type: string
+          maxLength: 2
+          minLength: 1
+          description: The 2-character distributor code.
+          x-legacy-field: DSDCDE
+        description:
+          type: string
+          maxLength: 34
+          description: The name or description of the distributor.
+          x-legacy-field: DNAME
+    CustomerDetailDistributorPagedListDto:
+      type: object
+      required:
+        - items
+        - totalElements
+        - totalPages
+        - page
+        - size
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CustomerDetailDistributorDto"
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+    CustomerDetailProspectCustomerDto:
+      type: object
+      description: "A prospect/customer record from the prospect/customer reference file, used to validate and display the linked prospect/customer number on the customer balance/sales panel."
+      required:
+        - customerNumber
+        - companyName
+      properties:
+        customerNumber:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 99999
+          description: The 5-digit prospect/customer number — the primary key of the prospect/customer record.
+          x-legacy-field: CUSNO
+        companyName:
+          type: string
+          maxLength: 34
+          description: The company name of the prospect/customer.
+          x-legacy-field: CNAME
+    CustomerDetailProspectCustomerPagedListDto:
+      type: object
+      required:
+        - items
+        - totalElements
+        - totalPages
+        - page
+        - size
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CustomerDetailProspectCustomerDto"
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+    ValidationErrorResponse:
+      type: object
+      description: Returned with HTTP 400 when the request fails input validation (bean validation / DataAnnotations on the request body or on constrained parameters). One entry per failing field.
+      x-implementation: ValidationErrorResponseDto
+      required:
+        - statusCode
+        - message
+        - timestamp
+        - validationErrors
+      properties:
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code (400).
+        message:
+          type: string
+          description: General error message.
+        timestamp:
+          type: string
+          description: ISO-8601 date-time at which the error occurred.
+        path:
+          type: string
+          description: Request path that caused the error.
+        method:
+          type: string
+          description: HTTP method of the request.
+        validationErrors:
+          type: array
+          description: Field-level validation errors.
+          items:
+            $ref: "#/components/schemas/ValidationErrorDto"
+    ValidationErrorDto:
+      type: object
+      description: One field-level validation error.
+      x-implementation: ValidationErrorDto
+      required:
+        - field
+        - message
+      properties:
+        field:
+          type: string
+          description: Name of the field that failed validation.
+        message:
+          type: string
+          description: Validation error message.
+    ErrorMessageDto:
+      type: object
+      description: "Returned with HTTP 422 when a business rule rejects the request — including \"record not found\" on get/update/delete by key, which the application treats as a business condition, never as 404. The same shape is returned with HTTP 500 for technical failures; 500 is not declared per operation because it carries no operation-specific meaning."
+      x-implementation: ErrorMessageDto
+      required:
+        - statusCode
+        - message
+        - timestamp
+      properties:
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code (422 for business-rule violations).
+        message:
+          type: string
+          description: "Business error message, suitable for display."
+        cause:
+          type: string
+          description: "Root-cause exception class name (diagnostic, may be absent)."
+        causeMessage:
+          type: string
+          description: "Root-cause message (diagnostic, may be absent)."
+        timestamp:
+          type: string
+          description: ISO-8601 date-time at which the error occurred.
+        path:
+          type: string
+          description: Request path that caused the error.
+        method:
+          type: string
+          description: HTTP method of the request.
+  parameters:
+    PageParam:
+      name: page
+      in: query
+      required: false
+      description: Zero-based page index.
+      schema:
+        type: integer
+        format: int32
+        minimum: 0
+        default: 0
+    SizeParam:
+      name: size
+      in: query
+      required: false
+      description: Number of items per page (1 to 200).
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        maximum: 200
+        default: 20
+    SortParam:
+      name: sort
+      in: query
+      required: false
+      description: "Sort expression, `property[,asc|desc]`."
+      schema:
+        type: string

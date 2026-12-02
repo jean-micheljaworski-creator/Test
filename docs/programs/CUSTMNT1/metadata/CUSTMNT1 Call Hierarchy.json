@@ -1,0 +1,144 @@
+{
+  "programName" : "CUSTMNT1",
+  "library" : "XMAIDEMO",
+  "calledPrograms" : [ {
+    "program" : "SLMENSEL",
+    "library" : "XMAIDEMO",
+    "attribute" : "RPGLE",
+    "type" : "*PGM",
+    "description" : "Salespersons Selection",
+    "depth" : 2,
+    "function" : "DSPFIL",
+    "rollup_group" : "DSP"
+  }, {
+    "program" : "CUSFSEL",
+    "library" : "*LIBL",
+    "type" : "*PGM",
+    "depth" : 2,
+    "function" : "",
+    "rollup_group" : ""
+  }, {
+    "program" : "CUSGRSEL",
+    "library" : "XMAIDEMO",
+    "attribute" : "RPGLE",
+    "type" : "*PGM",
+    "description" : "Customer group Selection",
+    "depth" : 2,
+    "function" : "DSPFIL",
+    "rollup_group" : "DSP"
+  }, {
+    "program" : "DISTSSEL",
+    "library" : "XMAIDEMO",
+    "attribute" : "RPGLE",
+    "type" : "*PGM",
+    "description" : "Distributor Selection",
+    "depth" : 2,
+    "function" : "DSPFIL",
+    "rollup_group" : "DSP"
+  }, {
+    "program" : "CALENDAR",
+    "library" : "*LIBL",
+    "type" : "*PGM",
+    "depth" : 2,
+    "function" : "",
+    "rollup_group" : ""
+  }, {
+    "program" : "RTNMSGTEXT",
+    "library" : "XMAIDEMO",
+    "attribute" : "CLLE",
+    "type" : "*PGM",
+    "description" : "Return message text",
+    "depth" : 2,
+    "function" : "OTHCAL",
+    "rollup_group" : "OTH"
+  } ],
+  "callerPrograms" : [ {
+    "object" : "WWCUSTS",
+    "type" : "*PGM",
+    "library" : "XMAIDEMO",
+    "attribute" : "RPGLE",
+    "description" : "Work with Customers",
+    "usage" : "Calling Program",
+    "lastUsed" : "2026-09-22",
+    "componentStatus" : "Calls and Called"
+  } ],
+  "referredFiles" : [ {
+    "file" : "CONHDRL1",
+    "library" : "XMAIDEMO",
+    "type" : "*FILE",
+    "attribute" : "LF",
+    "description" : "by Debtor/Contract",
+    "usage" : "Input"
+  }, {
+    "file" : "CUSFL3",
+    "library" : "XMAIDEMO",
+    "type" : "*FILE",
+    "attribute" : "LF",
+    "description" : "Sites by Number",
+    "usage" : "Input"
+  }, {
+    "file" : "CUSGRP",
+    "library" : "XMAIDEMO",
+    "type" : "*FILE",
+    "attribute" : "PF",
+    "description" : "Purchaser Groups",
+    "usage" : "Input"
+  }, {
+    "file" : "CUSTMNT1FM",
+    "library" : "XMAIDEMO",
+    "type" : "*FILE",
+    "attribute" : "DSPF",
+    "description" : "Customer Detail Maintenance",
+    "usage" : "Input/Output"
+  }, {
+    "file" : "CUSTS",
+    "library" : "XMAIDEMO",
+    "type" : "*FILE",
+    "attribute" : "PF",
+    "description" : "Purchases",
+    "usage" : "Update/Output"
+  }, {
+    "file" : "DISTS",
+    "library" : "XMAIDEMO",
+    "type" : "*FILE",
+    "attribute" : "PF",
+    "description" : "Distributors",
+    "usage" : "Input"
+  }, {
+    "file" : "SLMEN",
+    "library" : "XMAIDEMO",
+    "type" : "*FILE",
+    "attribute" : "PF",
+    "description" : "Salespersons",
+    "usage" : "Input"
+  }, {
+    "file" : "TRNHSTL3",
+    "library" : "XMAIDEMO",
+    "type" : "*FILE",
+    "attribute" : "LF",
+    "description" : "by Customer/Period/TransType",
+    "usage" : "Input"
+  }, {
+    "file" : "CONHDR",
+    "library" : "XMAIDEMO",
+    "type" : "*FILE",
+    "attribute" : "PF"
+  }, {
+    "file" : "CUSF",
+    "library" : "XMAIDEMO",
+    "type" : "*FILE",
+    "attribute" : "PF"
+  }, {
+    "file" : "TRNHST",
+    "library" : "XMAIDEMO",
+    "type" : "*FILE",
+    "attribute" : "PF"
+  } ],
+  "entryParameters" : [ {
+    "name" : "KWBCCD",
+    "type" : "text",
+    "direction" : "INPUT/OUTPUT"
+  } ],
+  "interactiveProgram" : true,
+  "entryPointProgram" : false
+}

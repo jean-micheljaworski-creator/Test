@@ -1,0 +1,11 @@
+[
+  "frontend/cypress/e2e/customer/customer-list.cy.ts",
+  "frontend/cypress/e2e/customer/customer-maintenance.cy.ts",
+  "frontend/cypress/e2e/customer/gitE2eImpactedFiles_WWCUSTS.json",
+  "frontend/cypress/support/customer-constants.ts",
+  "frontend/cypress/fixtures/customer/customers-page.json",
+  "frontend/cypress/fixtures/customer/customers-empty.json",
+  "frontend/cypress/fixtures/customer/customer-detail.json",
+  "frontend/cypress/fixtures/customer/customer-validation-success.json",
+  "frontend/cypress/fixtures/customer/customer-validation-error.json"
+]

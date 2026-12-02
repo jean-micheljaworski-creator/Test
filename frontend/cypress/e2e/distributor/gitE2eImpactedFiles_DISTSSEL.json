@@ -1,0 +1,7 @@
+[
+  "frontend/cypress/e2e/distributor/distributor-selection-list.cy.ts",
+  "frontend/cypress/e2e/distributor/gitE2eImpactedFiles_DISTSSEL.json",
+  "frontend/cypress/support/distributor-constants.ts",
+  "frontend/cypress/fixtures/distributor/distributors-page.json",
+  "frontend/cypress/fixtures/distributor/distributors-empty.json"
+]
